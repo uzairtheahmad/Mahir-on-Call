@@ -1,0 +1,43 @@
+---
+import Icon from '../Icon.astro';
+import { OFFICIAL } from '../../data/site';
+---
+<div class="disclaimer" role="note">
+  <div class="container-x disclaimer-inner">
+    <Icon name="info" size={15} />
+    <p>
+      <strong>Unofficial student project.</strong>{' '}
+      <span class="hide-sm">A Final Year Project rebuild, not owned by or affiliated with FAST-NUCES.{' '}</span>
+      <span class="hide-xs">Official site: </span><a href={OFFICIAL} rel="noopener"><span class="hide-xs">pwr.nu.edu.pk</span><span class="show-xs">Official site</span></a>{' '}
+      <span aria-hidden="true">·</span>{' '}
+      <a href="/about/">About<span class="hide-xs"> this project</span></a>
+    </p>
+  </div>
+</div>
+
+<script>
+  // The bar stays on screen; the main navbar sticks right under it, so share its height.
+  const bar = document.querySelector<HTMLElement>('.disclaimer');
+  if (bar) {
+    const sync = () => document.documentElement.style.setProperty('--disclaimer-h', `${bar.offsetHeight}px`);
+    sync();
+    new ResizeObserver(sync).observe(bar);
+  }
+</script>
+
+<style>
+  .disclaimer { position: sticky; top: 0; z-index: 45; background: #0b141a; color: #c9d3d9; font-size: 12px; line-height: 1.4; }
+  .disclaimer-inner { display: flex; align-items: center; justify-content: center; gap: 8px; padding-block: 6px; text-align: center; }
+  .disclaimer :global(svg) { color: var(--theme); flex: none; }
+  .disclaimer p { margin: 0; }
+  .disclaimer strong { color: #fff; font-weight: 600; }
+  .disclaimer a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+  .disclaimer a:hover { color: var(--theme); }
+  @media (max-width: 767px) { .hide-sm { display: none; } }
+  .show-xs { display: none; }
+  @media (max-width: 480px) {
+    .hide-xs { display: none; }
+    .show-xs { display: inline; }
+    .disclaimer-inner { padding-block: 7px; }
+  }
+</style>

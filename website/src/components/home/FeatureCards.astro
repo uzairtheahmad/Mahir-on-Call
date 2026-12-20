@@ -1,0 +1,55 @@
+---
+import Icon from '../Icon.astro';
+import { FEATURES } from '../../data/home';
+---
+<section class="features" aria-label="Why study here">
+  <div class="container-x grid">
+    {FEATURES.map((f) => (
+      <div class="card" tabindex="0">
+        <div class="face front">
+          <Icon name={f.icon} size={72} stroke={1} class="ico" />
+          <h2>{f.title}</h2>
+        </div>
+        <div class="face back">
+          <h3>{f.title}</h3>
+          <p>{f.text}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .features { position: relative; z-index: 2; margin-top: -60px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .card { position: relative; height: 270px; perspective: 1200px; outline: none; }
+  .face {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    transition: transform .7s cubic-bezier(.4, .2, .2, 1);
+  }
+  .front { background: #f5f5f5; border: 3px solid #e8e8e8; }
+  .front :global(.ico) { color: #283037; margin-bottom: 18px; }
+  .front h2 { margin: 0; font-size: 24px; color: #333; }
+  .back { background: var(--navy); padding: 30px; transform: rotateY(180deg); }
+  .back h3 { margin: 0 0 10px; color: var(--theme); font-size: 22px; }
+  .back p { margin: 0; color: #bbb; font-size: 13.5px; line-height: 1.7; }
+  .card:hover .front, .card:focus-visible .front, .card:focus-within .front { transform: rotateY(-180deg); }
+  .card:hover .back, .card:focus-visible .back, .card:focus-within .back { transform: rotateY(0); }
+  .card:focus-visible { outline: 2px solid var(--theme); outline-offset: 4px; }
+
+  @media (max-width: 991px) {
+    .features { margin-top: 30px; }
+    .grid { grid-template-columns: 1fr; gap: 16px; }
+    /* On small screens show both sides stacked: no hover needed to read them. */
+    .card { height: auto; perspective: none; display: grid; grid-template-columns: 110px 1fr; border: 1px solid #e8e8e8; }
+    .face { position: static; transform: none !important; backface-visibility: visible; }
+    .front { border: 0; padding: 20px 10px; }
+    .front h2 { display: none; }
+    .front :global(.ico) { width: 54px; height: 54px; margin: 0; }
+    .back { background: #fff; padding: 18px 18px 18px 0; align-items: flex-start; text-align: left; }
+    .back h3 { color: #333; font-size: 19px; }
+    .back p { color: var(--text); }
+  }
+</style>

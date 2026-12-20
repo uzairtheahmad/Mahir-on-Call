@@ -1,6 +1,8 @@
 # MahirConnect
 
-Every admission season, thousands of students call the same numbers, ask the same questions, and wait. Mahir on Call changes that an Urdu voice assistant built as an FYP for FAST-NUCES Peshawar that listens, understands, and responds instantly.
+Every admission season, thousands of students call the same numbers, ask the same questions, and wait. Mahir on Call changes that: an Urdu voice assistant built as an FYP for FAST-NUCES Peshawar that listens, understands, and responds instantly.
+
+**Live demo:** [fast-pwr-mahir.vercel.app](https://fast-pwr-mahir.vercel.app), with Mahir built into a rebuild of the FAST-NUCES Peshawar campus website.
 
 ## Features
 
@@ -10,54 +12,32 @@ Every admission season, thousands of students call the same numbers, ask the sam
 - Web-based conversational interface
 - Automated testing and validation
 
-## Installation
+## Campus website (`website/`)
 
-1. Clone the repository:
-   ```
-   git clone https://github.com/your-username/mahir-on-call.git
-   cd mahir-on-call
-   ```
+The `website/` folder is an [Astro](https://astro.build) rebuild of the [FAST-NUCES Peshawar campus website](https://pwr.nu.edu.pk), with the Mahir chat widget on every page:
 
-2. Set up the Python environment:
-   ```
-   python -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
+- Same design, photos and content as the original, rebuilt as a fast static site
+- Responsive layout with an accessible mobile menu, carousels and image gallery
+- SEO: structured data, sitemap, Open Graph tags and optimised images
+- The Mahir chat widget (text and voice) and an [About page](https://fast-pwr-mahir.vercel.app/about/) for the project and team
 
-3. Set up the frontend:
-   ```
-   cd frontend && npm install
-   ```
-
-4. Configure environment variables in `.env` file.
-
-## Usage
-
-1. Start the backend:
-   ```
-   python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
-   ```
-
-2. Start the frontend:
-   ```
-   cd frontend && npm run dev
-   ```
-
-3. Open http://localhost:5173 and interact via voice commands.
+> This website is an unofficial student project. It is not owned by, operated by or affiliated with FAST-NUCES or its Peshawar campus. It is owned by [Uzair Ahmad](https://uzairahmad.dev) and the Mahir on Call FYP team ([Arsalan Mateen](https://www.linkedin.com/in/arsalanmateen/), [Muhammad Sohaib](https://www.linkedin.com/in/muhammad-sohaib-khan-5b6b1b255/)). For anything official, visit [pwr.nu.edu.pk](https://pwr.nu.edu.pk).
 
 ## Technologies
 
 - Backend: Python, FastAPI, LangChain, ChromaDB
 - Frontend: React, Vite, Tailwind CSS
+- Website: Astro, React, Tailwind CSS, hosted on Vercel
 - APIs: Whisper v3 large(STT), Coqui (TTS)
 - Other: python-dotenv, httpx
 
 ## Contributors
 
-- [Uzair Ahmad](https://uzairkbrr.netlify.app/)
+- [Uzair Ahmad](https://uzairahmad.dev) (Team Lead) · [LinkedIn](https://www.linkedin.com/in/uzairtheahmad/)
 - [Arsalan Mateen](https://www.linkedin.com/in/arsalanmateen/)
-- [Muhammad Sohaib](https://www.linkedin.com/in/sohaib-khan-5b6b1b255/)
+- [Muhammad Sohaib](https://www.linkedin.com/in/muhammad-sohaib-khan-5b6b1b255/)
+
+Supervised by Muhammad Umer Haroon, Lecturer, Department of Computer Science, FAST-NUCES Peshawar.
 
 ## License
 

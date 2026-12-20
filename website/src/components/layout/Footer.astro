@@ -1,0 +1,95 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import CopyButton from '../ui/CopyButton.astro';
+import fastLogo from '../../assets/fast-foundation-logo.png';
+import { CONTACT, SOCIALS, SITE, TEAM } from '../../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container-x">
+    <a href="http://nu.edu.pk/" class="foundation" target="_blank" rel="noopener" aria-label="FAST, Foundation for Advancement of Science and Technology">
+      <Image src={fastLogo} alt="Foundation for Advancement of Science and Technology (FAST) logo" width={530} loading="lazy" />
+    </a>
+
+    <div class="contacts">
+      <div class="widget">
+        <Icon name="mobile" size={38} stroke={1} />
+        <h2>Call Us</h2>
+        <p class="line"><a href={CONTACT.phoneHref}>{CONTACT.phone}</a><CopyButton value={CONTACT.phoneHref.replace('tel:', '')} label={`phone number ${CONTACT.phone}`} tone="dark" /></p>
+      </div>
+      <div class="widget">
+        <Icon name="map" size={38} stroke={1} />
+        <h2>Address</h2>
+        <p><a href={CONTACT.mapHref} target="_blank" rel="noopener">{CONTACT.address[0]}<br />{CONTACT.address[1]}</a></p>
+      </div>
+      <div class="widget">
+        <Icon name="mail" size={38} stroke={1} />
+        <h2>Email</h2>
+        {CONTACT.emails.map((e) => <p class="line"><a href={`mailto:${e}`}>{e}</a><CopyButton value={e} label={`email address ${e}`} tone="dark" /></p>)}
+      </div>
+    </div>
+
+    <ul class="socials">
+      {SOCIALS.map((s) => (
+        <li>
+          <a href={s.href} target="_blank" rel="noopener" aria-label={`FAST Peshawar on ${s.name}`}>
+            <Icon name={s.icon} size={16} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="copyright">
+    <div class="container-x">
+      <p>
+        Copyright © {year}, NUCES | Developed Originally by{' '}
+        <a href="https://www.linkedin.com/in/mikaeelkhalid/" target="_blank" rel="noopener">Mikaeel Khalid</a>
+      </p>
+      <p class="rebuild">
+        Unofficial Astro rebuild with the <a href="/about/">{SITE.project}</a> voice assistant, a Final Year Project by{' '}
+        <a href={TEAM[0].profile} target="_blank" rel="noopener">{TEAM[0].name}</a>,{' '}
+        <a href={TEAM[1].profile} target="_blank" rel="noopener">{TEAM[1].name}</a> &amp;{' '}
+        <a href={TEAM[2].profile} target="_blank" rel="noopener">{TEAM[2].name}</a>.{' '}
+        Not affiliated with FAST-NUCES.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--footer); color: #999; padding-top: 70px; }
+  .foundation { display: block; width: fit-content; margin: 0 auto; }
+  .foundation img { display: block; width: min(530px, 100%); height: auto; }
+  .contacts {
+    position: relative; display: grid; grid-template-columns: repeat(3, 1fr);
+    margin-top: 60px; padding-top: 30px; text-align: center;
+    border-top: 1px dashed #555;
+  }
+  .widget { position: relative; padding: 0 10px 10px; }
+  .widget::before {
+    content: ''; position: absolute; top: -36px; left: 50%; transform: translateX(-50%);
+    width: 11px; height: 11px; border-radius: 50%; background: var(--theme);
+  }
+  .widget > :global(svg) { color: #888; margin: 0 auto 10px; }
+  .widget .line { display: flex; align-items: center; justify-content: center; gap: 4px; padding-left: 34px; }
+  .widget h2 { color: #fff; font-size: 14px; margin: 0 0 12px; }
+  .widget p { margin: 0 0 8px; font-size: 14px; }
+  .widget a:hover { color: var(--theme); }
+  .socials { display: flex; justify-content: center; gap: 20px; margin: 40px 0 0; padding: 0 0 50px; list-style: none; }
+  .socials a {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: #eee; color: #555; transition: background .2s, color .2s;
+  }
+  .socials a:hover { background: var(--theme); color: #fff; }
+  .copyright { background: var(--navy); padding: 18px 0; text-align: center; color: #fff; font-size: 11.5px; }
+  .copyright p { margin: 0; }
+  .copyright a { color: #9fb0ba; }
+  .copyright a:hover { color: var(--theme); }
+  .copyright .rebuild { margin-top: 6px; color: #8899a3; }
+  @media (max-width: 767px) {
+    .contacts { grid-template-columns: 1fr; gap: 50px; border-top: 0; }
+    .widget::before { display: none; }
+  }
+</style>

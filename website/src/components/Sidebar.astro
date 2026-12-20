@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+import { NAV, isExternal } from '../data/site';
+
+interface Props { section: string }
+const { section } = Astro.props;
+const group = NAV.find((n) => n.label === section);
+const path = Astro.url.pathname;
+const links = (group?.children ?? []).flatMap((c) => (c.children && !c.href.startsWith('/') ? c.children.map((g) => ({ ...g, label: `${c.label}: ${g.label}` })) : [c]));
+---
+<aside class="sidebar" aria-label={`${section} pages`}>
+  {links.length > 0 && (
+    <nav class="box">
+      <h2>{section}</h2>
+      <ul>
+        {links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              aria-current={l.href === path ? 'page' : undefined}
+              {...(isExternal(l.href) ? { target: '_blank', rel: 'noopener' } : {})}
+            >
+              <span>{l.label}</span>
+              {isExternal(l.href) ? <Icon name="external" size={13} /> : <Icon name="chevron-right" size={13} stroke={2} />}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  <div class="box ask">
+    <Icon name="mic" size={28} stroke={1.6} />
+    <h2>Have a question?</h2>
+    <p>Ask <strong>Mahir</strong>, our Urdu &amp; English voice assistant, about admissions, fees, hostels and programs.</p>
+    <button type="button" class="btn btn-theme" data-open-mahir>Ask Mahir</button>
+  </div>
+</aside>
+
+<script>
+  document.querySelectorAll('[data-open-mahir]').forEach((b) =>
+    b.addEventListener('click', () => window.dispatchEvent(new CustomEvent('mahir:open'))),
+  );
+</script>
+
+<style>
+  .sidebar { display: flex; flex-direction: column; gap: 24px; }
+  .box { border: 1px solid var(--line); background: #fff; }
+  h2 { margin: 0; padding: 14px 18px; font-size: 16px; font-weight: 600; color: #fff; background: var(--navy); border-left: 3px solid var(--theme); }
+  ul { margin: 0; padding: 6px 0; list-style: none; }
+  li a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 18px; font-size: 13.5px; color: #555; }
+  li a:hover { color: var(--theme); background: #f7fafc; }
+  li a[aria-current='page'] { color: var(--theme); font-weight: 600; box-shadow: inset 3px 0 0 var(--theme); }
+  li a :global(svg) { flex: none; opacity: .6; }
+  .ask { padding: 22px; text-align: center; background: var(--lighter); }
+  .ask h2 { background: none; color: #333; padding: 6px 0; border: 0; }
+  .ask :global(svg) { color: var(--theme); margin: 0 auto; }
+  .ask p { font-size: 13.5px; margin: 0 0 14px; }
+</style>

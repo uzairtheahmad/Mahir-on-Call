@@ -1,0 +1,222 @@
+@import "tailwindcss";
+@import "@fontsource-variable/open-sans/wght.css";
+@import "@fontsource-variable/open-sans/wght-italic.css";
+@import "@fontsource-variable/raleway/wght.css";
+
+/* Tokens used by the Mahir chat widget (Tailwind utilities like bg-primary). */
+@theme {
+  --color-primary: #01a3de;
+  --color-primary-dark: #0186b8;
+  --color-primary-light: #e6f6fc;
+  --color-surface: #ffffff;
+  --color-background: #f5f7f9;
+  --color-border: #dfe4e8;
+  --color-text-primary: #121f27;
+  --color-text-secondary: #3b4a54;
+  --color-text-muted: #6b7780;
+  --color-navy: #121f27;
+  --font-sans: 'Open Sans Variable', 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Raleway Variable', 'Raleway', system-ui, sans-serif;
+}
+
+/* Site tokens, taken from the original theme (theme-skin-color-set-6). */
+:root {
+  --primary: #01a3de;
+  --theme: #01a3de;
+  --navy: #121f27;
+  --navy-2: #223b4a;
+  --footer: #25272e;
+  --text: #666666;
+  --heading: #333333;
+  --lighter: #f7f7f7;
+  --line: #e6e6e6;
+  --container: 1170px;
+  --header-h: 70px;
+}
+
+/* Element defaults live in the base layer so Tailwind utilities (used by the chat widget) win. */
+@layer base {
+html {
+  scroll-behavior: smooth;
+  /* In-page links land below the sticky announcement bar and navbar. */
+  scroll-padding-top: calc(var(--disclaimer-h, 0px) + var(--header-h) + 12px);
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 { color: var(--heading); font-weight: 400; line-height: 1.3; }
+a { color: inherit; text-decoration: none; transition: color .2s ease; }
+img { max-width: 100%; height: auto; }
+}
+
+:focus-visible { outline: 2px solid var(--theme); outline-offset: 2px; }
+
+.skip-link {
+  position: absolute; left: 1rem; top: -100px; z-index: 100;
+  background: var(--navy); color: #fff; padding: .6rem 1rem; border-radius: 4px;
+}
+.skip-link:focus { top: 1rem; }
+
+.container-x {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: 15px;
+}
+
+.section { padding-block: 70px; }
+@media (max-width: 767px) { .section { padding-block: 50px; } }
+.bg-lighter { background: var(--lighter); }
+.text-theme { color: var(--theme); }
+
+/* Section titles: "OFFERED PROGRAMS" with the short blue underline. */
+.section-title {
+  position: relative;
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 40px;
+  padding-bottom: 12px;
+  font-size: 28px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #333;
+  line-height: 1.1;
+}
+.section-title::after {
+  content: ''; position: absolute; left: 0; bottom: 0;
+  width: 50px; height: 2px; background: var(--theme);
+}
+.section-title .accent { color: var(--theme); font-weight: 400; }
+.section-title svg { color: #a9a9a9; width: 30px; height: 30px; flex: none; }
+@media (max-width: 575px) { .section-title { font-size: 22px; } }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 7px 18px;
+  font-size: 13px; line-height: 1.5;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.btn-dark { background: var(--navy); color: #fff; }
+.btn-dark:hover { background: var(--theme); color: #fff; }
+.btn-theme { background: var(--navy); color: #fff; border-left: 3px solid var(--theme); text-transform: uppercase; padding: 9px 20px; }
+.btn-theme:hover { background: var(--theme); }
+.btn-sm { padding: 5px 16px; font-size: 12px; }
+
+/* Rich text from the mirrored inner pages */
+.prose-page { color: var(--text); font-size: 14.5px; line-height: 1.8; overflow-wrap: anywhere; }
+.prose-page > * + * { margin-top: 1em; }
+.prose-page h2, .prose-page h3, .prose-page h4, .prose-page h5 {
+  color: #333; font-weight: 600; margin-top: 1.6em; margin-bottom: .4em;
+}
+.prose-page h2 { font-size: 26px; }
+.prose-page h3 { font-size: 22px; }
+.prose-page h4 { font-size: 18px; }
+.prose-page h5 { font-size: 16px; }
+.prose-page > :first-child { margin-top: 0; }
+.prose-page p { text-align: justify; }
+.prose-page ul, .prose-page ol { padding-left: 1.4em; }
+.prose-page ul { list-style: disc; }
+.prose-page ol { list-style: decimal; }
+.prose-page ul ul { list-style: circle; }
+.prose-page li + li { margin-top: .35em; }
+.prose-page a { color: var(--theme); text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
+.prose-page a:hover { color: var(--navy); }
+.prose-page strong, .prose-page b { color: #444; font-weight: 600; }
+.prose-page img { display: block; margin: 1.2em auto; border-radius: 2px; }
+.prose-page .table-wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.2em 0; border: 1px solid var(--line); }
+.prose-page table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 520px; }
+.prose-page th, .prose-page td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+.prose-page thead th, .prose-page tr:first-child th { background: var(--navy); color: #fff; font-weight: 600; }
+.prose-page tbody tr:nth-child(even) { background: #fafafa; }
+.prose-page td.tick { position: relative; text-align: center; vertical-align: middle; color: var(--theme); }
+.prose-page td.tick svg { display: inline-block; }
+.prose-page table:has(td.tick) th:not(:first-child) { text-align: center; }
+.prose-page td[colspan] h4 { margin: 0; font-size: 14px; color: var(--navy); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Mahir chat widget animations (from the bot's original frontend) ── */
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  30% { transform: rotate(14deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
+}
+.waving-hand { display: inline-block; transform-origin: 70% 70%; animation: wave 2.5s ease-in-out infinite; }
+@keyframes speaking-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 var(--primary); }
+  50% { transform: scale(1.12); box-shadow: 0 0 0 10px rgba(1, 163, 222, 0); }
+}
+.speaking-pulse { animation: speaking-pulse 1.5s ease-in-out infinite; }
+@keyframes chat-panel-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.chat-panel-in { animation: chat-panel-in .25s ease-out; }
+
+/* Scroll reveal (replaces the original wow.js fade-ins). Only applies when JS runs. */
+.js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.js .reveal.in-view { opacity: 1; transform: none; }
+
+/* Mahir: follow-up question chips fade/slide in one after another. */
+@keyframes followup-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.followup-in { animation: followup-in .35s ease-out both; }
+
+/* Mahir: Urdu text uses a Nastaliq/Naskh face with room for its tall letters. */
+.mahir-panel :lang(ur) {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', 'Geeza Pro', serif;
+  line-height: 2.1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.mahir-panel p:lang(ur) { font-size: 15px; }
+
+/* Mahir: delete-chat warning. */
+@keyframes confirm-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes confirm-pop-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+.confirm-fade-in { animation: confirm-fade-in .18s ease-out both; }
+.confirm-pop-in { animation: confirm-pop-in .22s ease-out both; }
+
+/* Left-aligned body text is easier to read than the original's justified text (no rivers of spaces). */
+.prose-page p, .prose-page li, .prose-page [style*="justify"] { text-align: left !important; }
+/* Keep an email/phone link and its copy button together on one line. */
+.copy-wrap { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; max-width: 100%; }
+.copy-wrap a { overflow-wrap: anywhere; white-space: normal; }
+
+/* Copy-to-clipboard buttons (components/ui/CopyButton.astro). */
+.copy-btn {
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: 30px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: #9aa4ab; cursor: pointer;
+  transition: color .2s, background .2s, border-color .2s;
+  vertical-align: middle;
+}
+.copy-btn:hover, .copy-btn:focus-visible { color: var(--theme); background: rgba(1, 163, 222, .08); border-color: rgba(1, 163, 222, .25); }
+.copy-btn:focus-visible { outline: 2px solid var(--theme); outline-offset: 1px; }
+.copy-btn.dark { color: rgba(255, 255, 255, .55); }
+.copy-btn.dark:hover, .copy-btn.dark:focus-visible { color: #fff; background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .2); }
+.ic { grid-area: 1 / 1; display: grid; place-items: center; transition: opacity .2s, transform .2s; }
+.ic-done { opacity: 0; transform: scale(.6); color: #16a34a; }
+.copy-btn.done .ic-copy { opacity: 0; transform: scale(.6); }
+.copy-btn.done .ic-done { opacity: 1; transform: none; }
+.tip {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 4px);
+  padding: 3px 8px; border-radius: 4px; background: #16a34a; color: #fff;
+  font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.copy-btn.done .tip { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) { .copy-btn { width: 36px; height: 36px; } }

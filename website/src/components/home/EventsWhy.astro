@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import poster from '../../assets/home/video-banner.jpg';
+import { EVENTS, WHY, VIDEO } from '../../data/home';
+
+const fmt = (iso: string) =>
+  new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: '2-digit' });
+---
+<section class="section bg-lighter" id="events">
+  <div class="container-x grid">
+    <div>
+      <h2 class="section-title"><Icon name="calendar" />Upcoming <span class="accent">Events</span></h2>
+      <ul class="events">
+        {EVENTS.map((e) => (
+          <li>
+            <a href={e.href} class="cal" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+              <img src="/images/flat-color-icons-svg/calendar.svg" alt="" width="96" height="96" loading="lazy" />
+            </a>
+            <div>
+              <h3><a href={e.href} target="_blank" rel="noopener">{e.title}</a></h3>
+              <p class="meta">
+                <span><Icon name="calendar" size={12} /> <time datetime={e.date}>{fmt(e.date)}</time></span>
+                <span><Icon name="map-pin" size={12} /> {e.venue}</span>
+              </p>
+              <p class="excerpt">{e.text}</p>
+              <a href={e.href} class="more" target="_blank" rel="noopener" aria-label={`Read more: ${e.title}`}>Read More <Icon name="arrow-right" size={13} /></a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="section-title"><Icon name="question" />Why <span class="accent">FAST-NUCES?</span></h2>
+      {WHY.map((p) => <p class="why">{p}</p>)}
+
+      <!-- Click-to-load facade: the Facebook player (~1 MB) only loads on request. -->
+      <div class="video" data-video={VIDEO.facebookEmbed}>
+        <button type="button" class="facade" aria-label="Play video: FAST NUCES, Peshawar Campus Admissions">
+          <Image src={poster} alt="" widths={[560, 1120]} sizes="(min-width: 992px) 560px, 100vw" loading="lazy" />
+          <span class="label">FAST NUCES, Peshawar Campus</span>
+          <span class="play"><Icon name="play-solid" size={30} /></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video]').forEach((box) => {
+    box.querySelector('.facade')?.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = box.dataset.video!;
+      f.title = 'FAST NUCES, Peshawar Campus video';
+      f.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
+      f.allowFullscreen = true;
+      box.replaceChildren(f);
+    });
+  });
+</script>
+
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+  .events { margin: 0; padding: 0; list-style: none; }
+  .events li { display: grid; grid-template-columns: 96px 1fr; gap: 30px; margin-bottom: 26px; }
+  .cal img { display: block; width: 96px; height: 96px; }
+  h3 { margin: 0 0 6px; font-size: 18px; line-height: 1.4; color: #333; }
+  h3 a:hover { color: var(--theme); }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; font-size: 12px; }
+  .meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .excerpt { margin: 0; font-size: 13px; }
+  .more { display: inline-flex; align-items: center; gap: 4px; color: #333; font-size: 13px; }
+  .more:hover { color: var(--theme); }
+  .why { margin: 0 0 12px; font-size: 14px; }
+  .video { position: relative; margin-top: 18px; aspect-ratio: 560 / 314; background: #000; }
+  .video :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .facade { position: absolute; inset: 0; padding: 0; border: 0; cursor: pointer; overflow: hidden; background: #000; }
+  .facade :global(img) { width: 100%; height: 100%; object-fit: cover; opacity: .85; transition: opacity .3s, transform .5s; }
+  .facade:hover :global(img) { opacity: 1; transform: scale(1.03); }
+  .play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%;
+    border: 3px solid #fff; color: #fff; background: rgba(0, 0, 0, .3); padding-left: 5px;
+    transition: background .2s;
+  }
+  .facade:hover .play { background: var(--theme); border-color: var(--theme); }
+  .label {
+    position: absolute; left: 0; bottom: 18%; padding: 6px 18px;
+    background: rgba(1, 99, 170, .8); color: #fff; font-size: 13px; text-transform: uppercase;
+  }
+  @media (max-width: 991px) { .grid { grid-template-columns: 1fr; gap: 50px; } }
+  @media (max-width: 480px) { .events li { grid-template-columns: 64px 1fr; gap: 16px; } .cal img { width: 64px; height: 64px; } }
+</style>

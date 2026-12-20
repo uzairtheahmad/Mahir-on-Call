@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import secrets
 import threading
 import traceback
@@ -21,9 +22,23 @@ from .settings import ADMIN_USERNAME, _k4, MESSAGES_FILE
 
 app = FastAPI(title="MahirConnect API")
 
+# Browsers allowed to call this API: the bot's Vite frontend, the Astro website
+# (dev on :4321 and its Vercel deployments), plus any extra origins listed in the
+# ALLOWED_ORIGINS env var (comma-separated).
+_DEFAULT_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4321",
+    "http://127.0.0.1:4321",
+    "https://fast-pwr-mahir.vercel.app",
+]
+_EXTRA_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=_DEFAULT_ORIGINS + _EXTRA_ORIGINS,
+    # Vercel preview deployments of the website
+    allow_origin_regex=r"https://fast-pwr-mahir(-[a-z0-9-]+)?\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

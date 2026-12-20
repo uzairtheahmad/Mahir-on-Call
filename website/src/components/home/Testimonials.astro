@@ -1,0 +1,37 @@
+---
+import Icon from '../Icon.astro';
+import Carousel from '../ui/Carousel.astro';
+import { TESTIMONIALS } from '../../data/home';
+---
+<section class="testimonials">
+  <div class="container-x narrow">
+    <h2>Our Alumni Success Stories</h2>
+    <Carousel label="Alumni success stories" perView={[1, 1, 1, 1]} gap={0} nav="dots" autoplay={9000} theme="dark">
+      {TESTIMONIALS.map((t) => (
+        <figure>
+          <blockquote><p>{t.quote}</p></blockquote>
+          <Icon name="quote" size={36} class="q" />
+          <figcaption>
+            <span class="name">{t.name}</span>
+            <span class="batch">{t.batch}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </Carousel>
+  </div>
+</section>
+
+<style>
+  .testimonials { background: #2b363d; padding: 60px 0; }
+  .narrow { max-width: 810px; }
+  h2 { position: relative; margin: 0 0 30px; padding-bottom: 14px; text-align: center; color: #d6d6d6; font-size: 30px; }
+  h2::after { content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 50px; height: 2px; background: var(--theme); }
+  figure { margin: 0; text-align: center; padding: 10px 6px 0; }
+  blockquote { margin: 0; }
+  blockquote p { margin: 0; color: #fff; font-size: 15px; font-style: italic; line-height: 1.8; }
+  figure :global(.q) { color: #d6d6d6; margin: 14px auto 6px; }
+  figcaption { display: flex; flex-direction: column; }
+  .name { color: var(--theme); font-size: 18px; }
+  .batch { color: #fff; font-size: 12px; }
+  @media (max-width: 575px) { blockquote p { font-size: 14px; } h2 { font-size: 24px; } }
+</style>

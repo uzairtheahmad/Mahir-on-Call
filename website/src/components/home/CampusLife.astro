@@ -1,0 +1,46 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Icon from '../Icon.astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../assets/home/campus-life/*.jpg', { eager: true });
+const ORDER = [1, 3, 4, 6, 7, 14, 12, 13]; // same order as the official homepage
+const ALT: Record<number, string> = {
+  1: 'Students on a trip to a mountain lake',
+  3: 'Students at a clean-up drive in a pine forest',
+  4: 'Students taking an oath at a society event',
+  6: 'Faculty and guests outside the campus building',
+  7: 'Students and guests at a career counselling session',
+  14: 'Students celebrating on a northern areas trip',
+  12: 'Evening event on campus with lights',
+  13: 'Student in traditional dress at a cultural stall',
+};
+const photos = await Promise.all(
+  ORDER.map(async (n) => {
+    const src = files[`../../assets/home/campus-life/campus-life-${n}.jpg`].default;
+    const full = await getImage({ src, width: 1400, format: 'webp' });
+    return { n, src, full: full.src };
+  }),
+);
+---
+<section class="section bg-lighter" id="campus-life">
+  <div class="container-x">
+    <h2 class="section-title"><Icon name="camera" />Campus <span class="accent">Life</span></h2>
+    <div class="gallery">
+      {photos.map((p) => (
+        <a href={p.full} data-lightbox="campus-life" aria-label={`Open photo: ${ALT[p.n]}`}>
+          <Image src={p.src} alt={ALT[p.n]} widths={[300, 600]} sizes="(min-width: 992px) 285px, 50vw" loading="lazy" />
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .gallery a { position: relative; display: block; aspect-ratio: 283 / 188; overflow: hidden; background: #ddd; }
+  .gallery :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .gallery a::after { content: ''; position: absolute; inset: 0; background: rgba(1, 163, 222, 0); transition: background .3s; }
+  .gallery a:hover :global(img) { transform: scale(1.08); }
+  .gallery a:hover::after { background: rgba(18, 31, 39, .25); }
+  @media (max-width: 767px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+</style>

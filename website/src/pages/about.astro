@@ -1,0 +1,266 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import uzair from '../assets/team/uzair.png';
+import arsalan from '../assets/team/arsalan.png';
+import sohaib from '../assets/team/sohaib.png';
+import supervisorPhoto from '../assets/team/supervisor.png';
+import { TEAM, SUPERVISOR, SITE, OFFICIAL } from '../data/site';
+
+const PHOTOS = { uzair, arsalan, sohaib } as const;
+const site = Astro.site!.href;
+
+const FEATURES = [
+  { icon: 'mic', title: 'Urdu voice input', text: 'Speak naturally in Urdu or English. Mahir recognises the language and transcribes it.' },
+  { icon: 'sparkles', title: 'Knowledge-based answers', text: 'Answers are generated from a curated knowledge base of admissions, fee, program and hostel information.' },
+  { icon: 'play-circle', title: 'Natural Urdu voice output', text: 'Every answer can be played back in a natural Urdu voice, not just read.' },
+  { icon: 'monitor', title: 'Web-based conversation', text: 'Chat by text or voice from any page of this site, on desktop or phone. No app to install.' },
+  { icon: 'shield', title: 'Automated testing', text: 'A suite of test cases validates transcription, retrieval and answer accuracy.' },
+];
+
+const PIPELINE = [
+  { step: 'Listen', text: 'Speech-to-text with Whisper v3 large' },
+  { step: 'Understand', text: 'Urdu script is transliterated to Roman Urdu' },
+  { step: 'Retrieve', text: 'LangChain + ChromaDB search the knowledge base' },
+  { step: 'Answer', text: 'A language model writes a grounded reply' },
+  { step: 'Speak', text: 'Text-to-speech reads the answer in Urdu' },
+];
+
+const people = TEAM.map((m) => ({
+  '@type': 'Person',
+  name: m.name,
+  jobTitle: m.role,
+  sameAs: m.links.map((l) => l.href),
+}));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: `About ${SITE.project}`,
+    url: new URL('/about/', site).href,
+    about: { '@id': `${site}#mahir` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    '@id': `${site}#mahir`,
+    name: SITE.project,
+    alternateName: ['MahirConnect', 'Mahir'],
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Web',
+    description:
+      'An Urdu voice assistant built as a Final Year Project for FAST-NUCES Peshawar. It listens, understands and answers admission questions instantly.',
+    url: site,
+    codeRepository: SITE.repo,
+    inLanguage: ['ur', 'en'],
+    author: people,
+    creator: { '@type': 'Organization', name: 'Team Mahir on Call', member: people },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' },
+  },
+];
+---
+<BaseLayout
+  title="About Mahir on Call · FYP by Uzair Ahmad, Arsalan Mateen & Muhammad Sohaib"
+  fullTitle
+  description="Mahir on Call is an Urdu voice assistant for FAST-NUCES Peshawar admissions, built as a Final Year Project by Uzair Ahmad (lead), Arsalan Mateen and Muhammad Sohaib. Meet the team and see how it works."
+  ogType="profile"
+  breadcrumbs={[{ name: 'About this project', href: '/about/' }]}
+  jsonLd={jsonLd}
+>
+  <PageHeader title="About This Project" />
+
+  <!-- Ownership & disclaimer -->
+  <section class="section notice-wrap">
+    <div class="container-x">
+      <div class="notice" role="note">
+        <Icon name="info" size={26} stroke={1.8} />
+        <div>
+          <h2>This is not the official FAST-NUCES website</h2>
+          <p>
+            This website is <strong>not built, owned, run or endorsed by FAST-NUCES or its Peshawar campus</strong>.
+            It is an unofficial rebuild of the campus website, made to demonstrate <strong>{SITE.project}</strong>, the
+            Final Year Project of three FAST-NUCES Peshawar students.
+          </p>
+          <p>
+            The site is owned by <a href="https://uzairahmad.dev" target="_blank" rel="noopener me" class="owner-link"><strong>Uzair Ahmad</strong></a> and the project team listed below, who built it during
+            their Final Year Project. The FAST-NUCES name, logo, photos and page content belong to FAST-NUCES and are
+            shown for academic demonstration only.
+          </p>
+          <p class="official">
+            For admissions, fees and anything official, visit
+            {' '}<a href={OFFICIAL} rel="noopener">pwr.nu.edu.pk <Icon name="external" size={13} /></a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The project -->
+  <section class="section intro-section">
+    <div class="container-x intro">
+      <div>
+        <h2 class="big">Meet <span class="text-theme">Mahir on Call</span></h2>
+        <p class="lead">
+          Every admission season, thousands of students call the same numbers, ask the same questions, and wait.
+          Mahir on Call changes that: an Urdu voice assistant that listens, understands, and responds instantly.
+        </p>
+        <p>
+          FAST-NUCES Peshawar's front desk handles a high volume of repetitive questions about admissions, fee
+          structures, scholarships and academic programs. Mahir (also called MahirConnect) answers them in Urdu or
+          English, by voice or text, using speech-to-text and semantic search over the university's information to
+          give context-aware replies.
+        </p>
+        <div class="actions">
+          <button type="button" class="btn btn-theme" data-open-mahir><Icon name="mic" size={16} stroke={2} /> Try Mahir now</button>
+          <a href={SITE.repo} class="btn btn-ghost" target="_blank" rel="noopener"><Icon name="github" size={16} /> View on GitHub</a>
+        </div>
+      </div>
+      <ol class="pipeline" aria-label="How Mahir answers a question">
+        {PIPELINE.map((p, i) => (
+          <li>
+            <span class="n">{i + 1}</span>
+            <div><strong>{p.step}</strong><span>{p.text}</span></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section bg-lighter">
+    <div class="container-x">
+      <h2 class="section-title"><Icon name="sparkles" />What Mahir <span class="accent">does</span></h2>
+      <div class="features">
+        {FEATURES.map((f) => (
+          <div class="feature">
+            <Icon name={f.icon} size={30} stroke={1.5} />
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="team-section" id="team">
+    <div class="container-x">
+      <h2 class="team-title">The team</h2>
+      <div class="team">
+        {[...TEAM.map((m) => ({ ...m, img: PHOTOS[m.photo] })), { name: SUPERVISOR.name, role: 'Project Supervisor', img: supervisorPhoto, links: [] as { label: string; href: string; icon: string }[] }].map((m) => (
+          <article class="member">
+            <Image src={m.img} alt={`Portrait of ${m.name}`} width={240} height={240} class="avatar" loading="lazy" />
+            <h3>{'profile' in m && m.profile ? <a href={m.profile} target="_blank" rel="noopener me">{m.name}</a> : m.name}</h3>
+            <p class="role">{m.role}</p>
+            {m.links.length > 0 && (
+              <ul class="links">
+                {m.links.map((l) => (
+                  <li>
+                    <a href={l.href} target="_blank" rel="noopener me" aria-label={`${m.name}'s ${l.label}`}>
+                      <Icon name={l.icon} size={16} />
+                      <span>{l.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="ownership">
+    <div class="container-x">
+      <p>
+        © {new Date().getFullYear()} <a href="https://uzairahmad.dev" target="_blank" rel="noopener me" class="name-link">Uzair Ahmad</a> &amp; Team {SITE.project}. This website is owned by <a href="https://uzairahmad.dev" target="_blank" rel="noopener me" class="name-link">Uzair Ahmad</a> and the{' '}
+        {SITE.project} team, built as a Final Year Project. It is not owned by, operated by or affiliated with FAST-NUCES
+        or its Peshawar campus.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll('[data-open-mahir]').forEach((b) =>
+    b.addEventListener('click', () => window.dispatchEvent(new CustomEvent('mahir:open'))),
+  );
+</script>
+
+<style>
+  .notice-wrap { padding-bottom: 0; }
+  .notice {
+    display: grid; grid-template-columns: auto 1fr; gap: 18px;
+    padding: 26px 28px; background: #fff8e6; border: 1px solid #f3d78a; border-left: 5px solid #e6a700;
+  }
+  .notice > :global(svg) { color: #b07d00; margin-top: 2px; }
+  .notice h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; color: #4a3a00; }
+  .notice p { margin: 0 0 8px; color: #5c4b14; font-size: 14.5px; }
+  .notice strong { color: #3d3000; }
+  .notice a.owner-link { display: inline; color: inherit; font-weight: inherit; text-decoration: underline; text-decoration-color: #c9a227; text-underline-offset: 3px; }
+  .notice a.owner-link:hover strong { color: #0c6a94; }
+  .notice .official { margin: 0; }
+  .notice a { display: inline-flex; align-items: center; gap: 4px; color: #0c6a94; font-weight: 600; text-decoration: underline; }
+
+  .intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; align-items: center; }
+  .big { margin: 0 0 16px; font-size: clamp(28px, 4vw, 40px); font-weight: 700; color: #222; line-height: 1.15; }
+  .lead { font-size: 17px; color: #444; line-height: 1.7; }
+  .intro p { margin: 0 0 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .btn-ghost { border: 1px solid #ccd3d8; color: #333; padding: 9px 18px; text-transform: uppercase; }
+  .btn-ghost:hover { border-color: var(--navy); background: var(--navy); color: #fff; }
+
+  .pipeline { margin: 0; padding: 26px; list-style: none; background: var(--navy); color: #fff; counter-reset: s; }
+  .pipeline li { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 12px 0; }
+  .pipeline li:not(:last-child)::after { content: ''; position: absolute; left: 19px; top: 52px; bottom: -12px; width: 2px; background: rgba(1, 163, 222, .35); }
+  .n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--theme); font-weight: 700; }
+  .pipeline strong { display: block; font-size: 15px; }
+  .pipeline span:not(.n) { font-size: 13px; color: #b8c6ce; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+  .feature { padding: 24px; background: #fff; border: 1px solid var(--line); transition: transform .25s, box-shadow .25s; }
+  .feature:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0,0,0,.07); }
+  .feature :global(svg) { color: var(--theme); }
+  .feature h3 { margin: 12px 0 8px; font-size: 16px; font-weight: 600; }
+  .feature p { margin: 0; font-size: 13.5px; }
+
+  .team-section { background: #172243; padding: 70px 0 80px; }
+  .team-title { margin: 0 0 50px; text-align: center; color: #fff; font-family: var(--font-display); font-size: clamp(30px, 4vw, 40px); font-weight: 800; }
+  .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .member {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 36px 14px 32px; border: 2px solid #26355f; border-radius: 26px;
+    transition: border-color .3s, transform .3s, background .3s;
+  }
+  .member:hover { border-color: #3c5190; background: rgba(255, 255, 255, .02); transform: translateY(-4px); }
+  .member :global(.avatar) { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; object-position: top; border: 3px solid #26355f; }
+  .member h3 { margin: 24px 0 6px; color: #fff; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+  .role { margin: 0 0 24px; color: #a6b0c8; font-size: 15px; }
+  .links { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .links a {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px;
+    border: 2px solid #26355f; border-radius: 999px; color: #dbe1ee; font-size: 14px; font-weight: 600;
+    transition: border-color .2s, background .2s, color .2s;
+  }
+  .links a:hover { border-color: var(--theme); background: var(--theme); color: #fff; }
+
+  .ownership { background: var(--navy); color: #b8c6ce; padding: 26px 0; text-align: center; font-size: 13px; }
+  .ownership p { margin: 0; }
+  .ownership .name-link { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.35); }
+  .ownership .name-link:hover { color: var(--theme); }
+  .member h3 a { color: inherit; }
+  .member h3 a:hover { color: var(--theme); }
+
+  @media (max-width: 1199px) {
+    .team { grid-template-columns: repeat(2, minmax(0, 340px)); justify-content: center; }
+  }
+  @media (max-width: 991px) {
+    .intro { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .team { grid-template-columns: minmax(0, 360px); }
+    .notice { grid-template-columns: 1fr; padding: 20px; }
+  }
+</style>

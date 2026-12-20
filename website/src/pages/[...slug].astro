@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Icon from '../components/Icon.astro';
+import { INNER_PAGES, pageHtml, SECTION_LANDING, SYNCED_ON, type InnerPage } from '../data/pages';
+import { OFFICIAL } from '../data/site';
+
+export function getStaticPaths() {
+  return INNER_PAGES.map((page) => ({ params: { slug: page.path }, props: { page } }));
+}
+
+interface Props { page: InnerPage }
+const { page } = Astro.props;
+const html = pageHtml(page.key);
+const crumbs = [{ name: page.section, href: SECTION_LANDING[page.section] }];
+const synced = new Date(SYNCED_ON).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const officialUrl = `${OFFICIAL}/${page.officialPath}`;
+---
+<BaseLayout
+  title={page.title}
+  description={page.description}
+  officialPath={page.officialPath}
+  breadcrumbs={[...crumbs, { name: page.title, href: `/${page.path}/` }]}
+>
+  <PageHeader title={page.title} crumbs={crumbs} />
+  <div class="section container-x layout">
+    <article class="prose-page" set:html={html} />
+    <Sidebar section={page.section} />
+  </div>
+  <div class="container-x">
+    <p class="synced">
+      <Icon name="info" size={14} />
+      <span>
+        Mirrored from the official page on {synced}. Dates and fees change, so always confirm on
+        {' '}<a href={officialUrl} rel="noopener">the official FAST-NUCES Peshawar website</a>.
+      </span>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 40px; align-items: start; }
+  .layout :global(.sidebar) { position: sticky; top: calc(var(--header-h) + 20px); }
+  .synced {
+    display: flex; gap: 8px; align-items: flex-start;
+    margin: -30px 0 50px; padding: 12px 16px;
+    background: #f4f9fc; border-left: 3px solid var(--theme); font-size: 13px; color: #556;
+  }
+  .synced :global(svg) { flex: none; margin-top: 3px; color: var(--theme); }
+  .synced a { color: var(--theme); text-decoration: underline; }
+  @media (max-width: 991px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .layout :global(.sidebar) { position: static; }
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+import Icon from '../Icon.astro';
+import { CTA } from '../../data/home';
+---
+<section class="cta">
+  <div class="container-x inner">
+    <h2>{CTA.text}</h2>
+    <a href={CTA.href} class="btn apply" target="_blank" rel="noopener">Apply <Icon name="angles-right" size={14} stroke={2} /></a>
+  </div>
+</section>
+
+<style>
+  .cta { background: var(--theme); padding: 28px 0; }
+  .inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  h2 { margin: 0; color: #fff; font-size: clamp(18px, 2.2vw, 24px); font-weight: 600; }
+  .apply { background: var(--navy); color: #fff; padding: 10px 26px; font-size: 14px; flex: none; }
+  .apply:hover { background: #fff; color: var(--navy); }
+  @media (max-width: 767px) { .inner { flex-direction: column; text-align: center; } }
+</style>

@@ -1,0 +1,40 @@
+---
+import { getImage } from 'astro:assets';
+import Icon from '../Icon.astro';
+import banner from '../../assets/home/video-banner.jpg';
+import { VIDEO } from '../../data/home';
+const bg = await getImage({ src: banner, width: 1600, format: 'webp' });
+---
+<section class="vbanner" style={`--bg: url(${bg.src})`}>
+  <div class="container-x inner">
+    <h2>Watch Our Campus Tour video</h2>
+    <a
+      href={`https://youtu.be/${VIDEO.tourYoutubeId}`}
+      data-youtube={VIDEO.tourYoutubeId}
+      class="play"
+      aria-label="Watch the FAST-NUCES Peshawar campus tour video"
+    >
+      <Icon name="play-solid" size={34} />
+    </a>
+  </div>
+</section>
+
+<style>
+  .vbanner {
+    position: relative; padding: 120px 0; text-align: center;
+    background: var(--bg) center / cover no-repeat fixed;
+  }
+  .vbanner::before { content: ''; position: absolute; inset: 0; background: rgba(18, 31, 39, .88); }
+  .inner { position: relative; }
+  h2 { margin: 0 0 22px; color: #fff; font-size: 30px; font-weight: 600; text-transform: uppercase; }
+  .play {
+    display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 50%;
+    background: var(--theme); color: #fff; padding-left: 5px;
+    box-shadow: 0 0 0 0 rgba(1, 163, 222, .6); animation: pulse 2.2s infinite;
+    transition: transform .2s;
+  }
+  .play:hover { transform: scale(1.08); }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 18px rgba(1, 163, 222, 0); } 100% { box-shadow: 0 0 0 0 rgba(1, 163, 222, 0); } }
+  /* Fixed backgrounds are janky on touch devices. */
+  @media (hover: none), (max-width: 991px) { .vbanner { background-attachment: scroll; padding: 80px 0; } h2 { font-size: 22px; } }
+</style>

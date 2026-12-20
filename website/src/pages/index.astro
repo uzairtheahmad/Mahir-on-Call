@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSlider from '../components/home/HeroSlider.astro';
+import FeatureCards from '../components/home/FeatureCards.astro';
+import Welcome from '../components/home/Welcome.astro';
+import LatestNews from '../components/home/LatestNews.astro';
+import FunFacts from '../components/home/FunFacts.astro';
+import EventsWhy from '../components/home/EventsWhy.astro';
+import VideoBanner from '../components/home/VideoBanner.astro';
+import Programs from '../components/home/Programs.astro';
+import CampusLife from '../components/home/CampusLife.astro';
+import Testimonials from '../components/home/Testimonials.astro';
+import Societies from '../components/home/Societies.astro';
+import CallToAction from '../components/home/CallToAction.astro';
+import Lightbox from '../components/ui/Lightbox.astro';
+import { CONTACT, OFFICIAL, SOCIALS } from '../data/site';
+
+const university = {
+  '@context': 'https://schema.org',
+  '@type': 'CollegeOrUniversity',
+  name: 'FAST-NUCES Peshawar Campus',
+  alternateName: ['FAST Peshawar', 'FAST PWR', 'National University of Computer and Emerging Sciences, Peshawar'],
+  url: `${OFFICIAL}/`,
+  foundingDate: '2001',
+  telephone: '+92-91-111-128-128',
+  email: CONTACT.emails[0],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '160 Industrial Estate, Hayatabad',
+    addressLocality: 'Peshawar',
+    addressRegion: 'Khyber Pakhtunkhwa',
+    addressCountry: 'PK',
+  },
+  parentOrganization: { '@type': 'CollegeOrUniversity', name: 'National University of Computer and Emerging Sciences', url: 'https://nu.edu.pk/' },
+  sameAs: SOCIALS.map((s) => s.href),
+};
+---
+<BaseLayout
+  title="FAST-NUCES Peshawar · Unofficial rebuild with the Mahir on Call Urdu voice assistant"
+  fullTitle
+  description="FAST-NUCES Peshawar campus website, rebuilt in Astro with Mahir on Call: an Urdu voice assistant that answers admission, fee, hostel and program questions instantly. Unofficial Final Year Project."
+  officialPath=""
+  jsonLd={[university]}
+>
+  <HeroSlider />
+  <FeatureCards />
+  <Welcome />
+  <LatestNews />
+  <FunFacts />
+  <EventsWhy />
+  <VideoBanner />
+  <Programs />
+  <CampusLife />
+  <Testimonials />
+  <Societies />
+  <CallToAction />
+  <Lightbox />
+</BaseLayout>

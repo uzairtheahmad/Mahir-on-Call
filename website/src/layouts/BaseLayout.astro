@@ -1,0 +1,135 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Disclaimer from '../components/layout/Disclaimer.astro';
+import TopBar from '../components/layout/TopBar.astro';
+import Header from '../components/layout/Header.astro';
+import NavBar from '../components/layout/NavBar.astro';
+import Footer from '../components/layout/Footer.astro';
+import ChatWidget from '../components/chat/ChatWidget.jsx';
+import ogDefault from '../assets/home/slider-2.jpg';
+import { SITE, OFFICIAL } from '../data/site';
+
+interface Crumb { name: string; href: string }
+interface Props {
+  title: string;
+  description?: string;
+  /** Path of this page on the official site. When set, search engines are told the
+   *  official page is the original (rel=canonical), as this site mirrors it. */
+  officialPath?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article' | 'profile';
+  breadcrumbs?: Crumb[];
+  jsonLd?: Record<string, unknown>[];
+  /** Full <title> text; skips the suffix. */
+  fullTitle?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  officialPath,
+  noindex = false,
+  ogType = 'website',
+  breadcrumbs = [],
+  jsonLd = [],
+  fullTitle = false,
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://fast-pwr-mahir.vercel.app');
+const selfUrl = new URL(Astro.url.pathname, site).href;
+const canonical = officialPath !== undefined ? `${OFFICIAL}/${officialPath}` : selfUrl;
+const pageTitle = fullTitle ? title : `${title} | FAST-NUCES Peshawar · ${SITE.project}`;
+
+const og = await getImage({ src: ogDefault, width: 1200, height: 630, format: 'jpg', fit: 'cover' });
+const ogImage = new URL(og.src, site).href;
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: `${SITE.project} · FAST-NUCES Peshawar (unofficial)`,
+    alternateName: ['Mahir on Call', 'MahirConnect', 'Mahir FAST Peshawar'],
+    url: site.href,
+    inLanguage: 'en',
+    description: SITE.description,
+  },
+  ...(breadcrumbs.length
+    ? [{
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [{ name: 'Home', href: '/' }, ...breadcrumbs].map((c, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: c.name,
+          item: new URL(c.href, site).href,
+        })),
+      }]
+    : []),
+  ...jsonLd,
+];
+---
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#121f27" />
+    <meta name="author" content="Uzair Ahmad, Arsalan Mateen, Muhammad Sohaib" />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={`${SITE.project} · FAST-NUCES Peshawar (unofficial)`} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={selfUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="FAST-NUCES Peshawar campus building" />
+    <meta property="og:locale" content="en_PK" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(graph.length === 1 ? graph[0] : graph)} />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Disclaimer />
+    <TopBar />
+    <Header />
+    <NavBar />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <ChatWidget client:idle apiUrl={import.meta.env.PUBLIC_MAHIR_API_URL} />
+    <script>
+      import '../scripts/copy-buttons';
+    </script>
+    <script>
+      const els = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
+        }), { rootMargin: '0px 0px -10% 0px' });
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.classList.add('in-view'));
+      }
+    </script>
+  </body>
+</html>

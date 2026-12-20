@@ -1,0 +1,78 @@
+---
+// One shared <dialog> for image galleries and the campus-tour video.
+// Links opt in with data-lightbox (image: href is the full image) or data-youtube="<id>".
+import Icon from '../Icon.astro';
+---
+<dialog class="lightbox" aria-label="Media viewer">
+  <button type="button" class="lb-close" aria-label="Close"><Icon name="close" size={26} stroke={2} /></button>
+  <button type="button" class="lb-prev" aria-label="Previous image"><Icon name="chevron-left" size={30} stroke={2} /></button>
+  <div class="lb-stage"></div>
+  <button type="button" class="lb-next" aria-label="Next image"><Icon name="chevron-right" size={30} stroke={2} /></button>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  if (dlg) {
+    const stage = dlg.querySelector<HTMLElement>('.lb-stage')!;
+    let group: HTMLAnchorElement[] = [];
+    let idx = 0;
+
+    const showImage = (i: number) => {
+      idx = (i + group.length) % group.length;
+      const a = group[idx];
+      const img = document.createElement('img');
+      img.src = a.href;
+      img.alt = a.querySelector('img')?.alt || a.getAttribute('aria-label') || '';
+      stage.replaceChildren(img);
+      dlg.classList.toggle('single', group.length < 2);
+    };
+
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox], [data-youtube]');
+      if (!a || e.defaultPrevented || (e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey) return;
+      e.preventDefault();
+      if (a.dataset.youtube) {
+        const f = document.createElement('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.youtube}?autoplay=1&rel=0`;
+        f.title = a.getAttribute('aria-label') || 'Video';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        stage.replaceChildren(f);
+        dlg.classList.add('single', 'is-video');
+      } else {
+        group = Array.from(document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${a.dataset.lightbox}"]`));
+        dlg.classList.remove('is-video');
+        showImage(group.indexOf(a));
+      }
+      dlg.showModal();
+    });
+
+    dlg.querySelector('.lb-close')?.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.lb-prev')?.addEventListener('click', () => showImage(idx - 1));
+    dlg.querySelector('.lb-next')?.addEventListener('click', () => showImage(idx + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target === stage) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (dlg.classList.contains('is-video')) return;
+      if (e.key === 'ArrowRight') showImage(idx + 1);
+      if (e.key === 'ArrowLeft') showImage(idx - 1);
+    });
+    dlg.addEventListener('close', () => stage.replaceChildren());
+  }
+</script>
+
+<style>
+  .lightbox {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+    border: 0; background: rgba(8, 12, 15, .94); color: #fff;
+  }
+  .lightbox[open] { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; }
+  .lightbox::backdrop { background: transparent; }
+  .lb-stage { display: grid; place-items: center; height: 100%; padding: 50px 0; }
+  .lb-stage :global(img) { max-width: 100%; max-height: calc(100dvh - 100px); object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  .lb-stage :global(iframe) { width: min(1100px, 100%); aspect-ratio: 16 / 9; border: 0; }
+  button { display: grid; place-items: center; background: none; border: 0; color: #fff; cursor: pointer; opacity: .8; height: 64px; }
+  button:hover { opacity: 1; color: var(--theme); }
+  .lb-close { position: absolute; top: 10px; right: 10px; width: 48px; height: 48px; }
+  .single .lb-prev, .single .lb-next { visibility: hidden; }
+  @media (max-width: 575px) { .lightbox[open] { grid-template-columns: 40px 1fr 40px; } }
+</style>
