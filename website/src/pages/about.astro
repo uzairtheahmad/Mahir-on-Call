@@ -7,7 +7,6 @@ import uzair from '../assets/team/uzair.png';
 import arsalan from '../assets/team/arsalan.png';
 import sohaib from '../assets/team/sohaib.png';
 import supervisorPhoto from '../assets/team/supervisor.png';
-import mahirLogo from '../assets/mahir-logo.png';
 import { TEAM, SUPERVISOR, SITE, OFFICIAL } from '../data/site';
 
 const PHOTOS = { uzair, arsalan, sohaib } as const;
@@ -103,8 +102,6 @@ const jsonLd = [
   <section class="section intro-section">
     <div class="container-x intro">
       <div>
-        <Image src={mahirLogo} alt="Mahir logo" width={88} height={88} class="mahir-logo" loading="eager" />
-        <p class="kicker">Final Year Project · FAST-NUCES Peshawar</p>
         <h2 class="big">Meet <span class="text-theme">Mahir on Call</span></h2>
         <p class="lead">
           Every admission season, thousands of students call the same numbers, ask the same questions, and wait.
@@ -155,7 +152,7 @@ const jsonLd = [
         {[...TEAM.map((m) => ({ ...m, img: PHOTOS[m.photo] })), { name: SUPERVISOR.name, role: 'Project Supervisor', img: supervisorPhoto, links: [] as { label: string; href: string; icon: string }[] }].map((m) => (
           <article class="member">
             <Image src={m.img} alt={`Portrait of ${m.name}`} width={240} height={240} class="avatar" loading="lazy" />
-            <h3>{m.name}</h3>
+            <h3>{'profile' in m && m.profile ? <a href={m.profile} target="_blank" rel="noopener me">{m.name}</a> : m.name}</h3>
             <p class="role">{m.role}</p>
             {m.links.length > 0 && (
               <ul class="links">
@@ -178,7 +175,7 @@ const jsonLd = [
   <section class="ownership">
     <div class="container-x">
       <p>
-        © {new Date().getFullYear()} Uzair Ahmad &amp; Team {SITE.project}. This website is owned by Uzair Ahmad and the{' '}
+        © {new Date().getFullYear()} <a href="https://uzairahmad.dev" target="_blank" rel="noopener me" class="name-link">Uzair Ahmad</a> &amp; Team {SITE.project}. This website is owned by <a href="https://uzairahmad.dev" target="_blank" rel="noopener me" class="name-link">Uzair Ahmad</a> and the{' '}
         {SITE.project} team, built as a Final Year Project. It is not owned by, operated by or affiliated with FAST-NUCES
         or its Peshawar campus.
       </p>
@@ -208,8 +205,6 @@ const jsonLd = [
   .notice a { display: inline-flex; align-items: center; gap: 4px; color: #0c6a94; font-weight: 600; text-decoration: underline; }
 
   .intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; align-items: center; }
-  .intro :global(.mahir-logo) { width: 88px; height: 88px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(18,31,39,.2); }
-  .kicker { margin: 0 0 6px; color: var(--theme); font-size: 12.5px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
   .big { margin: 0 0 16px; font-size: clamp(28px, 4vw, 40px); font-weight: 700; color: #222; line-height: 1.15; }
   .lead { font-size: 17px; color: #444; line-height: 1.7; }
   .intro p { margin: 0 0 14px; }
@@ -253,6 +248,10 @@ const jsonLd = [
 
   .ownership { background: var(--navy); color: #b8c6ce; padding: 26px 0; text-align: center; font-size: 13px; }
   .ownership p { margin: 0; }
+  .ownership .name-link { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.35); }
+  .ownership .name-link:hover { color: var(--theme); }
+  .member h3 a { color: inherit; }
+  .member h3 a:hover { color: var(--theme); }
 
   @media (max-width: 1199px) {
     .team { grid-template-columns: repeat(2, minmax(0, 340px)); justify-content: center; }

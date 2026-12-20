@@ -1,64 +1,98 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import useVoiceRecorder, { DEFAULT_API_URL } from './useVoiceRecorder'
 import LiveWaveform from './LiveWaveform'
+import { FAQ, STARTERS } from './faq'
 
-// Tap-able starter queries shown above the input while the chat is empty.
-// Each row displays the query in Roman Urdu; tapping sends it as a text query.
-const SUGGESTIONS = [
-    'FAST University undergraduate admissions requirements kiya hai?',
-    'Kya FAST University mein on-campus hostel facility maujood hai?',
-    'BS program ke fees structure kiya hai?',
-]
-
-// Parse a string into an array of { type: 'text' | 'link', ... } parts.
-// Splits on markdown links [label](url).
-function parseMarkdownLinks(text) {
-    const parts = []
-    const regex = /\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g
-    let lastIndex = 0
-    let match
-    while ((match = regex.exec(text)) !== null) {
-        if (match.index > lastIndex) {
-            parts.push({ type: 'text', content: text.slice(lastIndex, match.index) })
-        }
-        parts.push({ type: 'link', label: match[1], url: match[2] })
-        lastIndex = match.index + match[0].length
+// Split reply text into segments: plain text, **bold** and [label](url) links.
+// Links may be absolute (https://…) or on this site (/path/).
+function parseRich(text) {
+    const segs = []
+    const regex = /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]*)\)|\*\*([^*]+)\*\*/g
+    let last = 0
+    let m
+    while ((m = regex.exec(text)) !== null) {
+        if (m.index > last) segs.push({ type: 'text', content: text.slice(last, m.index) })
+        if (m[1]) segs.push({ type: 'link', content: m[1], url: m[2] })
+        else segs.push({ type: 'bold', content: m[3] })
+        last = m.index + m[0].length
     }
-    if (lastIndex < text.length) {
-        parts.push({ type: 'text', content: text.slice(lastIndex) })
-    }
-    return parts
+    if (last < text.length) segs.push({ type: 'text', content: text.slice(last) })
+    return segs
 }
 
-// Split a plain text segment on **bold** markers, returning React nodes.
-function parseBold(text, keyPrefix) {
-    const segments = text.split(/\*\*([^*]+)\*\*/g)
-    return segments.map((seg, i) =>
-        i % 2 === 1
-            ? <strong key={`${keyPrefix}-${i}`}>{seg}</strong>
-            : <span key={`${keyPrefix}-${i}`}>{seg}</span>
-    )
+// Break segments into word-sized units for the typing effect (a link stays whole).
+function toUnits(segs) {
+    const units = []
+    segs.forEach((seg) => {
+        if (seg.type === 'link') units.push(seg)
+        else seg.content.split(/(?<=\s)/).forEach((w) => w && units.push({ ...seg, content: w }))
+    })
+    return units
+}
+
+function renderUnit(u, key) {
+    if (u.type === 'link') {
+        const external = /^https?:/.test(u.url)
+        return (
+            <a
+                key={key}
+                href={u.url}
+                className="text-primary font-semibold underline underline-offset-2 break-words"
+                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+                {u.content}
+            </a>
+        )
+    }
+    if (u.type === 'bold') return <strong key={key} className="font-semibold">{u.content}</strong>
+    return <span key={key}>{u.content}</span>
 }
 
 // Render text with markdown links and bold. Used in bot bubbles.
 function RichText({ text }) {
-    const parts = parseMarkdownLinks(text)
+    return <>{parseRich(text).map((seg, i) => renderUnit(seg, i))}</>
+}
+
+// Reveal a reply word by word, as if Mahir were typing it, then call onDone.
+function TypingText({ text, onDone, onTick }) {
+    const units = React.useMemo(() => toUnits(parseRich(text)), [text])
+    const [shown, setShown] = useState(0)
+    const doneRef = useRef(false)
+
+    useEffect(() => {
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        if (reduce) {
+            setShown(units.length)
+            return
+        }
+        let i = 0
+        let timer
+        const step = () => {
+            i += 1
+            setShown(i)
+            if (i < units.length) {
+                // Slight jitter, and a beat after sentence ends, so it feels typed.
+                const prev = units[i - 1].content || ''
+                timer = setTimeout(step, /[.!?:]\s*$/.test(prev) ? 220 : 38 + Math.random() * 40)
+            }
+        }
+        timer = setTimeout(step, 60)
+        return () => clearTimeout(timer)
+    }, [units])
+
+    useEffect(() => {
+        onTick?.()
+        if (shown >= units.length && !doneRef.current) {
+            doneRef.current = true
+            onDone?.()
+        }
+    }, [shown, units.length])
+
     return (
         <>
-            {parts.map((part, i) =>
-                part.type === 'link' ? (
-                    <a
-                        key={i}
-                        href={part.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary underline break-words"
-                    >
-                        {part.label}
-                    </a>
-                ) : (
-                    <React.Fragment key={i}>{parseBold(part.content, `b${i}`)}</React.Fragment>
-                )
+            {units.slice(0, shown).map((u, i) => renderUnit(u, i))}
+            {shown < units.length && (
+                <span className="inline-block w-[2px] h-[1em] -mb-[2px] ml-0.5 bg-primary align-middle animate-pulse" aria-hidden="true" />
             )}
         </>
     )
@@ -107,6 +141,8 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
         startRecording,
         stopRecording,
         sendTextQuery,
+        answerFromFaq,
+        finishTyping,
         reset,
     } = useVoiceRecorder({ autoPlay: false, apiUrl: API_URL })
 
@@ -116,9 +152,13 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
     const launcherRef = useRef(null)
     const panelRef = useRef(null)
 
+    const scrollToEnd = useCallback((smooth = true) => {
+        messagesEndRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'end' })
+    }, [])
+
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-    }, [messages, status])
+        scrollToEnd()
+    }, [messages, status, scrollToEnd])
 
     // "Back to top" button, shown once the visitor has scrolled a screen down.
     useEffect(() => {
@@ -392,7 +432,7 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
 
             {serverOnline === false && (
                 <div className="px-4 py-2.5 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs leading-relaxed shrink-0" role="status">
-                    Mahir's server is offline right now, so answers can't be generated. This demo needs the project's backend running.
+                    Mahir's live server is offline, so answers come from a built-in list of common questions.
                 </div>
             )}
 
@@ -495,8 +535,9 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                             </div>
                         )}
 
-                        {messages.map((msg) => {
+                        {messages.map((msg, index) => {
                             const isUser = msg.role === 'user'
+                            const isLast = index === messages.length - 1
                             const hasAudio = Boolean(msg.audioUrl)
                             const thisPlaying = playingId === msg.id
                             return (
@@ -506,7 +547,11 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                                         : `bg-surface border border-border text-text-primary rounded-2xl rounded-bl-sm px-4 py-2.5${hasAudio ? ' pr-11' : ''}`
                                         }`}>
                                         <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                                            {isUser ? msg.text : <RichText text={msg.text} />}
+                                            {isUser
+                                                ? msg.text
+                                                : msg.animate
+                                                    ? <TypingText text={msg.text} onDone={() => finishTyping(msg.id)} onTick={() => scrollToEnd(false)} />
+                                                    : <RichText text={msg.text} />}
                                         </p>
                                         {!isUser && hasAudio && (
                                             <button
@@ -532,6 +577,27 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                                     <span className={`mt-1 text-[10px] text-text-muted font-medium ${isUser ? 'mr-1' : 'ml-1'}`}>
                                         {msg.timestamp}
                                     </span>
+                                    {!isUser && isLast && msg.showFollowUps && msg.followUps?.length > 0 && !isProcessing && (
+                                        <div className="mt-3 w-full" role="group" aria-label="Suggested follow-up questions">
+                                            <p className="followup-in text-[10px] font-bold uppercase tracking-widest text-text-muted mb-1.5 ml-1">You might also ask</p>
+                                            <div className="flex flex-col items-start gap-1.5">
+                                                {msg.followUps.map((fid, i) => (
+                                                    <button
+                                                        type="button"
+                                                        key={fid}
+                                                        onClick={() => answerFromFaq(fid)}
+                                                        style={{ animationDelay: `${120 + i * 140}ms` }}
+                                                        className="followup-in group max-w-[92%] flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-light border border-primary/25 text-primary text-xs font-semibold text-left hover:bg-primary hover:text-white hover:border-primary transition-colors cursor-pointer"
+                                                    >
+                                                        <span>{FAQ[fid].q}</span>
+                                                        <svg className="w-3 h-3 shrink-0 opacity-70 group-hover:opacity-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                            <path d="M5 12h14M13 6l6 6-6 6" />
+                                                        </svg>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             )
                         })}
@@ -565,15 +631,15 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
 
                     {messages.length === 0 && !isProcessing && (
                         <div className="px-3 pt-2 pb-1 bg-surface shrink-0 space-y-1.5 border-t border-border">
-                            {SUGGESTIONS.map((query) => (
+                            {STARTERS.map((id) => (
                                 <button
                                     type="button"
-                                    key={query}
-                                    onClick={() => sendTextQuery(query)}
+                                    key={id}
+                                    onClick={() => answerFromFaq(id)}
                                     disabled={isListening}
                                     className="group w-full flex items-center justify-between gap-3 px-3.5 py-2 rounded-lg bg-background border border-border text-left text-text-secondary hover:border-primary/50 hover:bg-primary-light hover:text-primary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    <span className="text-xs font-medium truncate">{query}</span>
+                                    <span className="text-xs font-medium truncate">{FAQ[id].q}</span>
                                     <svg className="w-3.5 h-3.5 shrink-0 text-text-muted group-hover:text-primary transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <polyline points="9 10 4 15 9 20" />
                                         <path d="M20 4v7a4 4 0 0 1-4 4H4" />

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
+import { FAQ, exactFaq, matchFaq, pickFollowUps } from './faq'
 
 export const DEFAULT_API_URL = 'http://localhost:8000'
 const MAX_SECONDS = 30
@@ -35,6 +36,8 @@ export default function useVoiceRecorder(options = {}) {
     const streamRef = useRef(null)
     const audioRef = useRef(null)
     const messagesRef = useRef(messages)
+    const askedRef = useRef(new Set()) // FAQ ids already answered, so follow-ups stay fresh
+    const timersRef = useRef([])
     // Web Audio nodes for the live waveform. Non-critical — recording still
     // works even if this setup fails. Components read analyserRef.current
     // inside an rAF loop to draw live frequency data.
@@ -156,6 +159,48 @@ export default function useVoiceRecorder(options = {}) {
         setStatus('idle')
     }, [])
 
+    const later = (fn, ms) => { timersRef.current.push(setTimeout(fn, ms)) }
+    useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
+
+    const userMessage = (text) => ({ id: makeId(), role: 'user', text, timestamp: nowTimestamp(), audioUrl: null })
+
+    // Bot replies are revealed word by word (animate), then show follow-up questions.
+    const botMessage = (text, faqId = null, extra = {}) => {
+        if (faqId) askedRef.current.add(faqId)
+        return {
+            id: makeId(),
+            role: 'bot',
+            text,
+            timestamp: nowTimestamp(),
+            audioUrl: null,
+            animate: true,
+            followUps: pickFollowUps(faqId, askedRef.current),
+            showFollowUps: false,
+            ...extra,
+        }
+    }
+
+    // Answer one of Mahir's pre-written questions instantly (no server needed).
+    const answerFromFaq = useCallback((faqId, userText) => {
+        const item = FAQ[faqId]
+        if (!item) return
+        setErrorMessage('')
+        setMessages(prev => [...prev, userMessage(userText || item.q)])
+        setStatus('processing')
+        later(() => {
+            setMessages(prev => [...prev, botMessage(item.a, faqId)])
+            setStatus('idle')
+        }, 600 + Math.random() * 400)
+    }, [])
+
+    // Called by the widget when a reply has finished typing out.
+    const finishTyping = useCallback((id) => {
+        setMessages(prev => prev.map(m => (m.id === id ? { ...m, animate: false } : m)))
+        later(() => {
+            setMessages(prev => prev.map(m => (m.id === id ? { ...m, showFollowUps: true } : m)))
+        }, 1200)
+    }, [])
+
     const sendAudio = async (blob) => {
         setStatus('processing')
         try {
@@ -192,13 +237,7 @@ export default function useVoiceRecorder(options = {}) {
                 })
             }
             if (data.response_text) {
-                newMsgs.push({
-                    id: makeId(),
-                    role: 'bot',
-                    text: data.response_text,
-                    timestamp: nowTimestamp(),
-                    audioUrl: data.audio_url || null,
-                })
+                newMsgs.push(botMessage(data.response_text, matchFaq(data.transcript || ''), { audioUrl: data.audio_url || null }))
             }
             setMessages(prev => [...prev, ...newMsgs])
             setAudioUrl(data.audio_url || null)
@@ -228,14 +267,15 @@ export default function useVoiceRecorder(options = {}) {
         const trimmed = (text || '').trim()
         if (!trimmed) return
 
+        // One of our listed questions: answer instantly.
+        const faqId = exactFaq(trimmed)
+        if (faqId) {
+            answerFromFaq(faqId, trimmed)
+            return
+        }
+
         setErrorMessage('')
-        setMessages(prev => [...prev, {
-            id: makeId(),
-            role: 'user',
-            text: trimmed,
-            timestamp: nowTimestamp(),
-            audioUrl: null,
-        }])
+        setMessages(prev => [...prev, userMessage(trimmed)])
         setStatus('processing')
 
         try {
@@ -257,24 +297,33 @@ export default function useVoiceRecorder(options = {}) {
 
             const data = await res.json()
             if (data.response_text) {
-                setMessages(prev => [...prev, {
-                    id: makeId(),
-                    role: 'bot',
-                    text: data.response_text,
-                    timestamp: nowTimestamp(),
-                    audioUrl: data.audio_url || null,
-                }])
+                setMessages(prev => [...prev, botMessage(data.response_text, matchFaq(trimmed), { audioUrl: data.audio_url || null })])
             }
             setAudioUrl(data.audio_url || null)
             setStatus('idle')
 
         } catch (err) {
-            setStatus('error')
-            setErrorMessage(friendlyError(err))
+            // Server unavailable: fall back to the closest pre-written answer.
+            const hit = matchFaq(trimmed)
+            if (hit) {
+                setMessages(prev => [...prev, botMessage(FAQ[hit].a, hit)])
+                setStatus('idle')
+            } else if (err instanceof TypeError) {
+                setMessages(prev => [...prev, botMessage(
+                    "I can't reach my server right now, so I can only answer common questions. Try one of these:",
+                )])
+                setStatus('idle')
+            } else {
+                setStatus('error')
+                setErrorMessage(friendlyError(err))
+            }
         }
-    }, [API_URL])
+    }, [API_URL, answerFromFaq])
 
     const reset = useCallback(() => {
+        timersRef.current.forEach(clearTimeout)
+        timersRef.current = []
+        askedRef.current = new Set()
         clearInterval(timerRef.current)
         streamRef.current?.getTracks().forEach(t => t.stop())
         if (audioRef.current) {
@@ -300,6 +349,8 @@ export default function useVoiceRecorder(options = {}) {
         stopRecording,
         interruptAudio,
         sendTextQuery,
+        answerFromFaq,
+        finishTyping,
         reset,
     }
 }

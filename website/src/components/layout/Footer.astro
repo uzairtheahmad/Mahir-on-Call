@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
 import fastLogo from '../../assets/fast-foundation-logo.png';
-import { CONTACT, SOCIALS, SITE } from '../../data/site';
+import { CONTACT, SOCIALS, SITE, TEAM } from '../../data/site';
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
@@ -48,7 +48,9 @@ const year = new Date().getFullYear();
       </p>
       <p class="rebuild">
         Unofficial Astro rebuild with the <a href="/about/">{SITE.project}</a> voice assistant, a Final Year Project by{' '}
-        <a href="/about/#team">Uzair Ahmad, Arsalan Mateen &amp; Muhammad Sohaib</a>.{' '}
+        <a href={TEAM[0].profile} target="_blank" rel="noopener">{TEAM[0].name}</a>,{' '}
+        <a href={TEAM[1].profile} target="_blank" rel="noopener">{TEAM[1].name}</a> &amp;{' '}
+        <a href={TEAM[2].profile} target="_blank" rel="noopener">{TEAM[2].name}</a>.{' '}
         Not affiliated with FAST-NUCES.
       </p>
     </div>

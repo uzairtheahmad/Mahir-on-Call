@@ -21,7 +21,7 @@ The `website/` folder is an [Astro](https://astro.build) rebuild of the [FAST-NU
 - SEO: structured data, sitemap, Open Graph tags and optimised images
 - The Mahir chat widget (text and voice) and an [About page](https://fast-pwr-mahir.vercel.app/about/) for the project and team
 
-> This website is an unofficial student project. It is not owned by, operated by or affiliated with FAST-NUCES or its Peshawar campus. It is owned by Uzair Ahmad and the Mahir on Call FYP team. For anything official, visit [pwr.nu.edu.pk](https://pwr.nu.edu.pk).
+> This website is an unofficial student project. It is not owned by, operated by or affiliated with FAST-NUCES or its Peshawar campus. It is owned by [Uzair Ahmad](https://uzairahmad.dev) and the Mahir on Call FYP team ([Arsalan Mateen](https://www.linkedin.com/in/arsalanmateen/), [Muhammad Sohaib](https://www.linkedin.com/in/muhammad-sohaib-khan-5b6b1b255/)). For anything official, visit [pwr.nu.edu.pk](https://pwr.nu.edu.pk).
 
 ## Technologies
 
