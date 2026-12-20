@@ -32,14 +32,16 @@ const photos = await Promise.all(
 );
 
 // Reels posted by the campus's official Instagram account (@fast.pwr.official).
+// Covers (src/assets/reels) are the reels' own cover images or a frame from the video.
+const covers = import.meta.glob<{ default: ImageMetadata }>('../assets/reels/*.jpg', { eager: true });
 const REELS = [
-  { id: 'DZKXyMwDZWv', title: 'Welcome to FAST-NUCES Peshawar Campus' },
+  { id: 'DZKXyMwDZWv', title: 'Welcome to FAST-NUCES Peshawar Campus', wide: true },
   { id: 'DbafLIWtL2H', title: 'Student life and societies' },
-  { id: 'DZ1oKHqjyfy', title: 'Inside the campus library' },
+  { id: 'DZ1oKHqjyfy', title: 'Inside the campus library', wide: true },
   { id: 'DeJX0h9zxPF', title: 'Kalam Trip ’26' },
   { id: 'DV8EooyjUpv', title: 'Ramzan Sports Night 2026' },
   { id: 'DX6eCdXNfg0', title: 'Batch 2022 signing off' },
-];
+].map((r) => ({ ...r, cover: covers[`../assets/reels/${r.id}.jpg`].default, href: `https://www.instagram.com/reel/${r.id}/` }));
 const instagram = SOCIALS.find((s) => s.icon === 'instagram')!;
 ---
 <BaseLayout
@@ -87,49 +89,88 @@ const instagram = SOCIALS.find((s) => s.icon === 'instagram')!;
       </div>
       <div class="reels">
         {REELS.map((r) => (
-          <blockquote
-            class="instagram-media"
-            data-instgrm-permalink={`https://www.instagram.com/reel/${r.id}/?utm_source=ig_embed`}
-            data-instgrm-version="14"
+          <a
+            class="reel"
+            href={r.href}
+            target="_blank"
+            rel="noopener"
+            data-reel={r.id}
+            data-wide={r.wide ? '' : undefined}
+            data-title={r.title}
+            aria-label={`Play video: ${r.title}`}
           >
-            <a href={`https://www.instagram.com/reel/${r.id}/`} target="_blank" rel="noopener" class="reel-fallback">
-              <Icon name="instagram" size={28} />
-              <strong>{r.title}</strong>
-              <span>Watch on Instagram</span>
-            </a>
-          </blockquote>
+            <Image src={r.cover} alt="" widths={[400, 800]} sizes="(min-width: 992px) 360px, (min-width: 601px) 46vw, 92vw" loading="lazy" />
+            <span class="reel-tag"><Icon name="instagram" size={14} stroke={2} /> Reel</span>
+            <span class="reel-play" aria-hidden="true"><Icon name="play-solid" size={26} /></span>
+            <span class="reel-title">{r.title}</span>
+          </a>
         ))}
       </div>
       <ul class="socials" aria-label="FAST-NUCES Peshawar on social media">
         {SOCIALS.map((s) => (
           <li>
-            <a href={s.href} target="_blank" rel="noopener"><Icon name={s.icon} size={16} /> {s.name === 'Twitter' ? 'X (Twitter)' : s.name}</a>
+            <a href={s.href} target="_blank" rel="noopener"><Icon name={s.icon} size={16} /> {s.name}</a>
           </li>
         ))}
       </ul>
     </div>
   </section>
+  <dialog class="player" aria-labelledby="player-title">
+    <div class="player-bar">
+      <h2 id="player-title" class="player-title"></h2>
+      <a class="player-ig" href="#" target="_blank" rel="noopener"><Icon name="instagram" size={15} stroke={2} /> <span>Open on Instagram</span></a>
+      <button type="button" class="player-close" aria-label="Close video"><Icon name="close" size={20} stroke={2} /></button>
+    </div>
+    <div class="player-frame"></div>
+  </dialog>
   <Lightbox />
 </BaseLayout>
 
 <script>
-  // Load Instagram's embed script only when the videos are about to scroll into view.
-  const reels = document.querySelector('.reels');
-  if (reels) {
-    const load = () => {
-      if (document.getElementById('ig-embed')) return;
-      const s = document.createElement('script');
-      s.id = 'ig-embed';
-      s.async = true;
-      s.src = 'https://www.instagram.com/embed.js';
-      document.body.append(s);
-    };
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) { load(); io.disconnect(); }
-      }, { rootMargin: '600px 0px' });
-      io.observe(reels);
-    } else load();
+  // Play a reel in a pop-up player instead of leaving the site. Without JavaScript,
+  // or with Ctrl/Cmd-click, the card is a normal link to the reel on Instagram.
+  const player = document.querySelector<HTMLDialogElement>('.player');
+  const frame = player?.querySelector<HTMLElement>('.player-frame');
+  const title = player?.querySelector<HTMLElement>('.player-title');
+  const igLink = player?.querySelector<HTMLAnchorElement>('.player-ig');
+  let opener: HTMLElement | null = null;
+
+  // Instagram's embed adds a header (~64px) and a footer (~176px) around the video.
+  const CHROME = 240;
+  const size = (wide: boolean) => {
+    const ratio = wide ? 9 / 16 : 5 / 4; // Instagram shows tall reels at 4:5 in embeds
+    const maxW = Math.min(wide ? 720 : 440, window.innerWidth - 24);
+    const maxH = window.innerHeight - 24 - 56; // dialog margin + title bar
+    const w = Math.max(260, Math.min(maxW, (maxH - CHROME) / ratio));
+    return { w: Math.round(w), h: Math.round(Math.min(maxH, w * ratio + CHROME)) };
+  };
+
+  if (player && frame && title && igLink && typeof player.showModal === 'function') {
+    document.querySelectorAll<HTMLAnchorElement>('.reel').forEach((card) =>
+      card.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        opener = card;
+        const { w, h } = size('wide' in card.dataset);
+        player.style.width = `${w}px`;
+        title.textContent = card.dataset.title || '';
+        igLink.href = card.href;
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.instagram.com/reel/${card.dataset.reel}/embed/`;
+        iframe.title = `Video: ${card.dataset.title}`;
+        iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+        iframe.style.height = `${h}px`;
+        frame.replaceChildren(iframe);
+        player.showModal();
+      }),
+    );
+    player.querySelector('.player-close')?.addEventListener('click', () => player.close());
+    // Click on the dimmed backdrop closes the player.
+    player.addEventListener('click', (e) => { if (e.target === player) player.close(); });
+    player.addEventListener('close', () => {
+      frame.replaceChildren(); // stops playback
+      opener?.focus();
+    });
   }
 </script>
 
@@ -162,17 +203,49 @@ const instagram = SOCIALS.find((s) => s.icon === 'instagram')!;
     border-left: 4px solid var(--theme); transition: background .2s;
   }
   .follow:hover { background: var(--theme); color: #fff; }
-  .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
-  .reels :global(.instagram-media), .reels :global(iframe.instagram-media) {
-    min-width: 0 !important; width: 100% !important; max-width: 540px !important; margin: 0 auto !important;
-    border-radius: 6px !important; border: 1px solid var(--line) !important; box-shadow: none !important; background: #fff;
+  .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .reel {
+    position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px;
+    background: #12202a; color: #fff; box-shadow: 0 6px 18px rgba(12, 28, 40, .12);
+    transition: transform .3s ease, box-shadow .3s ease;
   }
-  .reel-fallback {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-    min-height: 340px; padding: 24px; text-align: center; color: var(--navy);
+  .reel :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .reel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 16, 24, .35) 0%, transparent 28%, transparent 55%, rgba(8, 16, 24, .85) 100%); }
+  .reel:hover, .reel:focus-visible { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(12, 28, 40, .22); }
+  .reel:hover :global(img), .reel:focus-visible :global(img) { transform: scale(1.04); }
+  .reel:focus-visible { outline: 3px solid var(--theme); outline-offset: 3px; }
+  .reel-tag {
+    position: absolute; z-index: 1; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .45); backdrop-filter: blur(4px);
+    font-size: 12px; font-weight: 600; letter-spacing: .02em;
   }
-  .reel-fallback strong { font-size: 15px; }
-  .reel-fallback span { font-size: 13px; color: var(--theme); text-decoration: underline; }
+  .reel-play {
+    position: absolute; z-index: 1; top: 50%; left: 50%; display: grid; place-items: center;
+    width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+    background: rgba(255, 255, 255, .92); color: var(--navy); box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+    transition: transform .25s ease, background .25s, color .25s;
+  }
+  .reel-play :global(svg) { margin-left: 4px; }
+  .reel:hover .reel-play, .reel:focus-visible .reel-play { transform: scale(1.1); background: var(--theme); color: #fff; }
+  .reel-title { position: absolute; z-index: 1; inset: auto 16px 16px 16px; font-size: 16px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+
+  .player {
+    position: fixed; inset: 0; margin: auto; height: fit-content;
+    max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); padding: 0; border: 0; border-radius: 12px;
+    background: #fff; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .4);
+  }
+  .player::backdrop { background: rgba(6, 14, 20, .78); backdrop-filter: blur(3px); }
+  .player[open] { animation: player-in .22s ease-out; }
+  @keyframes player-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+  .player-bar { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 8px 0 16px; border-bottom: 1px solid var(--line); }
+  .player-title { flex: 1; min-width: 0; margin: 0; font-size: 15px; font-weight: 600; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-ig { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--theme); white-space: nowrap; }
+  .player-ig:hover { background: rgba(1, 163, 222, .08); }
+  .player-close { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 8px; background: transparent; color: #555; cursor: pointer; }
+  .player-close:hover, .player-close:focus-visible { background: #f0f2f4; color: #111; }
+  .player-frame :global(iframe) { display: block; width: 100%; border: 0; background: #fff; }
+  .player-bar { container-type: inline-size; }
+  @container (max-width: 460px) { .player-ig span { display: none; } }
   .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 32px 0 0; padding: 0; list-style: none; }
   .socials a {
     display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line);
@@ -182,7 +255,7 @@ const instagram = SOCIALS.find((s) => s.icon === 'instagram')!;
 
   @media (max-width: 991px) { .reels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 767px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 600px) { .reels { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .reels { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; } }
   @media (max-width: 480px) {
     .gallery { grid-template-columns: 1fr; }
     .tile.hero { grid-column: auto; grid-row: auto; aspect-ratio: 4 / 3; }

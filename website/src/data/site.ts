@@ -24,10 +24,10 @@ export const CONTACT = {
 };
 
 export const SOCIALS = [
-  { name: 'Facebook', icon: 'facebook', href: 'https://www.facebook.com/fast.pwr.official' },
-  { name: 'Twitter', icon: 'twitter', href: 'https://www.twitter.com/FASTPWROFFICIAL' },
-  { name: 'Instagram', icon: 'instagram', href: 'https://www.instagram.com/fast.pwr.official' },
-  { name: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/FASTNUCESPWR' },
+  { name: 'Facebook', icon: 'facebook', href: 'https://www.facebook.com/fast.pwr.official', color: '#1877f2' },
+  { name: 'X (Twitter)', icon: 'x', href: 'https://x.com/FASTPWROFFICIAL', color: '#000000' },
+  { name: 'Instagram', icon: 'instagram', href: 'https://www.instagram.com/fast.pwr.official', color: '#e1306c' },
+  { name: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/FASTNUCESPWR', color: '#0a66c2' },
 ] as const;
 
 export const TOP_LINKS = [
