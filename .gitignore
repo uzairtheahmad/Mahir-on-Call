@@ -3,3 +3,6 @@
 .claude/
 chroma_db/
 backend/settings.py
+.vercel
+.env*
+!.env.example
