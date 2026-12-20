@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import vercel from '@astrojs/vercel';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -11,6 +12,8 @@ const SITE_URL = process.env.SITE_URL || 'https://fast-pwr-mahir.vercel.app';
 export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'always',
+  // Pages stay static; only /api/contact/ runs on demand, as a Vercel function.
+  adapter: vercel(),
   build: { format: 'directory', inlineStylesheets: 'auto' },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [
