@@ -2,6 +2,9 @@ import React, { useState, useRef, useEffect, useCallback } from 'react'
 import useVoiceRecorder, { DEFAULT_API_URL } from './useVoiceRecorder'
 import LiveWaveform from './LiveWaveform'
 import { LANGUAGES, DEFAULT_LANG, STARTERS, UI, faqText, isUrduScript } from './faq'
+import { TEAM } from '../../data/site'
+
+const LEAD = TEAM[0]
 
 const LANG_KEY = 'mahir-lang'
 
@@ -490,7 +493,7 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
             )}
 
             {showContactForm ? (
-                <div className="flex-1 overflow-y-auto px-5 py-5 bg-background">
+                <div className="flex-1 overflow-y-auto px-5 py-5 bg-background flex flex-col">
                     <div className="mb-4">
                         <h3 className="text-sm font-bold text-text-primary">Send a custom message</h3>
                         <p className="text-xs text-text-muted mt-1">Leave your details and the team will get back to you.</p>
@@ -565,6 +568,19 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                             </button>
                         </form>
                     )}
+
+                    <p className="mt-auto pt-6 text-center text-xs leading-relaxed text-text-muted">
+                        Built and managed by{' '}
+                        <a
+                            href={LEAD.profile}
+                            target="_blank"
+                            rel="noopener"
+                            className="font-bold text-primary hover:underline"
+                        >
+                            {LEAD.name}
+                        </a>
+                        , making FAST Peshawar admissions help easy to reach for every student.
+                    </p>
                 </div>
             ) : (
                 <>
