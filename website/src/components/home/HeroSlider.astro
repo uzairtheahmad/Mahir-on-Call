@@ -4,7 +4,7 @@ import Icon from '../Icon.astro';
 import { SLIDES } from '../../data/home';
 ---
 <section class="hero" aria-roledescription="carousel" aria-label="Campus highlights" data-hero>
-  <h1 class="sr-only">FAST-NUCES Peshawar Campus – National University of Computer and Emerging Sciences</h1>
+  <h1 class="sr-only">FAST University Peshawar: FAST-NUCES Peshawar Campus, National University of Computer and Emerging Sciences</h1>
   {SLIDES.map((s, i) => (
     <div
       class:list={['slide', `align-${s.align}`, { active: i === 0 }]}

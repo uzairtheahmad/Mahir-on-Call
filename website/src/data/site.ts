@@ -10,7 +10,7 @@ export const SITE = {
   project: 'Mahir on Call',
   tagline: 'Urdu voice assistant for FAST-NUCES Peshawar',
   description:
-    'Unofficial rebuild of the FAST-NUCES Peshawar campus website with Mahir on Call, an Urdu voice assistant that answers admission, fee and program questions instantly. A Final Year Project.',
+    'Unofficial rebuild of the FAST University Peshawar (FAST-NUCES) campus website with Mahir on Call, an Urdu voice assistant that answers FAST admission, entry test, fee structure and program questions instantly. A Final Year Project.',
   repo: 'https://github.com/uzairtheahmad/Mahir-on-Call',
 };
 

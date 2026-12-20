@@ -22,7 +22,7 @@ const fmt = (iso: string) =>
             <h3><a href={n.href} target="_blank" rel="noopener">{n.title}</a></h3>
             <p>{n.excerpt}</p>
             <div class="meta">
-              <a href={n.href} class="btn btn-dark btn-sm" target="_blank" rel="noopener" aria-label={`Read more: ${n.title}`}>Read more</a>
+              <a href={n.href} class="btn btn-dark btn-sm" target="_blank" rel="noopener">Read more<span class="sr-only">: {n.title}</span></a>
               <time datetime={n.date}>{fmt(n.date)}</time>
             </div>
           </div>
@@ -41,7 +41,7 @@ const fmt = (iso: string) =>
   .body { display: flex; flex-direction: column; flex: 1; padding: 20px; }
   h3 { margin: 0 0 12px; font-size: 15px; line-height: 1.4; color: #333; }
   h3 a:hover { color: var(--theme); }
-  .body p { margin: 0 0 18px; font-size: 13px; color: #777; flex: 1; }
+  .body p { margin: 0 0 18px; font-size: 13px; color: #666; flex: 1; }
   .meta { display: flex; align-items: center; justify-content: space-between; }
   time { font-size: 12px; color: #333; }
 </style>

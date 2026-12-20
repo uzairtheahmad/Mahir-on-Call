@@ -5,8 +5,8 @@
 
 /* Tokens used by the Mahir chat widget (Tailwind utilities like bg-primary). */
 @theme {
-  --color-primary: #01a3de;
-  --color-primary-dark: #0186b8;
+  --color-primary: #0277a8;
+  --color-primary-dark: #01608a;
   --color-primary-light: #e6f6fc;
   --color-surface: #ffffff;
   --color-background: #f5f7f9;
@@ -23,6 +23,8 @@
 :root {
   --primary: #01a3de;
   --theme: #01a3de;
+  /* Darker brand blue that meets WCAG AA (4.5:1) for text on white and white text on it. */
+  --theme-ink: #0277a8;
   --navy: #121f27;
   --navy-2: #223b4a;
   --footer: #25272e;
@@ -80,7 +82,7 @@ img { max-width: 100%; height: auto; }
 .section { padding-block: 70px; }
 @media (max-width: 767px) { .section { padding-block: 50px; } }
 .bg-lighter { background: var(--lighter); }
-.text-theme { color: var(--theme); }
+.text-theme { color: var(--theme-ink); }
 
 /* Section titles: "OFFERED PROGRAMS" with the short blue underline. */
 .section-title {
@@ -98,7 +100,7 @@ img { max-width: 100%; height: auto; }
   content: ''; position: absolute; left: 0; bottom: 0;
   width: 50px; height: 2px; background: var(--theme);
 }
-.section-title .accent { color: var(--theme); font-weight: 400; }
+.section-title .accent { color: var(--theme-ink); font-weight: 400; }
 .section-title svg { color: #a9a9a9; width: 30px; height: 30px; flex: none; }
 @media (max-width: 575px) { .section-title { font-size: 22px; } }
 
@@ -134,7 +136,7 @@ img { max-width: 100%; height: auto; }
 .prose-page ol { list-style: decimal; }
 .prose-page ul ul { list-style: circle; }
 .prose-page li + li { margin-top: .35em; }
-.prose-page a { color: var(--theme); text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
+.prose-page a { color: var(--theme-ink); text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
 .prose-page a:hover { color: var(--navy); }
 .prose-page strong, .prose-page b { color: #444; font-weight: 600; }
 .prose-page img { display: block; margin: 1.2em auto; border-radius: 2px; }

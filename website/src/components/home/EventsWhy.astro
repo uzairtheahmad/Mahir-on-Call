@@ -24,7 +24,7 @@ const fmt = (iso: string) =>
                 <span><Icon name="map-pin" size={12} /> {e.venue}</span>
               </p>
               <p class="excerpt">{e.text}</p>
-              <a href={e.href} class="more" target="_blank" rel="noopener" aria-label={`Read more: ${e.title}`}>Read More <Icon name="arrow-right" size={13} /></a>
+              <a href={e.href} class="more" target="_blank" rel="noopener">Read More<span class="sr-only">: {e.title}</span> <Icon name="arrow-right" size={13} /></a>
             </div>
           </li>
         ))}

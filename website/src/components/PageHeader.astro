@@ -3,8 +3,8 @@ import { getImage } from 'astro:assets';
 import headerImg from '../assets/page-header.jpg';
 
 interface Crumb { name: string; href: string }
-interface Props { title: string; crumbs?: Crumb[] }
-const { title, crumbs = [] } = Astro.props;
+interface Props { title: string; crumbs?: Crumb[]; /** Breadcrumb label, when shorter than the heading. */ current?: string }
+const { title, crumbs = [], current = title } = Astro.props;
 const bg = await getImage({ src: headerImg, width: 1920, format: 'webp' });
 ---
 <section class="inner-header" style={`--bg: url(${bg.src})`}>
@@ -14,7 +14,7 @@ const bg = await getImage({ src: headerImg, width: 1920, format: 'webp' });
       <ol>
         <li><a href="/">Home</a></li>
         {crumbs.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
-        <li aria-current="page">{title}</li>
+        <li aria-current="page">{current}</li>
       </ol>
     </nav>
   </div>
