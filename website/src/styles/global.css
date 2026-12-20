@@ -146,6 +146,7 @@ img { max-width: 100%; height: auto; }
 .prose-page table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 520px; }
 .prose-page th, .prose-page td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
 .prose-page thead th, .prose-page tr:first-child th { background: var(--navy); color: #fff; font-weight: 600; }
+.prose-page thead th :is(strong, b), .prose-page tr:first-child th :is(strong, b) { color: inherit; }
 .prose-page tbody tr:nth-child(even) { background: #fafafa; }
 .prose-page td.tick { position: relative; text-align: center; vertical-align: middle; color: var(--theme); }
 .prose-page td.tick svg { display: inline-block; }

@@ -43,14 +43,26 @@ export const newsHref = (id: number) => {
   return n ? `/news/${n.slug}/` : '/news/';
 };
 
-const eventsFor = (ids: number[]) =>
-  ids
+// The official list repeats some events under a second id: keep the first of each, and
+// remember which id a repeat should point to.
+const SAME_AS = new Map<number, number>();
+const eventsFor = (ids: number[]) => {
+  const first = new Map<string, number>();
+  return ids
     .filter((id) => EVENTS[id])
     .map((id) => ({ id, ...EVENTS[id], when: parseOfficialDate(EVENTS[id].date) }))
+    .filter((e) => {
+      const k = `${e.title.trim().toLowerCase()}|${e.date}`;
+      if (first.has(k)) { SAME_AS.set(e.id, first.get(k)!); return false; }
+      first.set(k, e.id);
+      return true;
+    })
     .sort((a, b) => (b.when?.getTime() ?? 0) - (a.when?.getTime() ?? 0));
+};
 export const QEC_EVENTS = eventsFor(LISTS.qec.concat([184, 185, 186, 187].filter((i) => !LISTS.qec.includes(i))));
 export const CPD_EVENTS = eventsFor(LISTS.cpd);
-export const eventHref = (id: number) => (LISTS.cpd.includes(id) ? '/departments/electrical-engineering/cpd-activities/' : '/qec/events/') + `#event-${id}`;
+export const eventHref = (id: number) =>
+  (LISTS.cpd.includes(id) ? '/departments/electrical-engineering/cpd-activities/' : '/qec/events/') + `#event-${SAME_AS.get(id) ?? id}`;
 
 /** Plain text of an HTML snippet, for meta descriptions and excerpts. */
 export const plain = (html: string, max = 160) => {
@@ -78,7 +90,16 @@ export function localizeLinks(html: string): string {
     .replace(/https?:\/\/(?:www\.)?nu\.edu\.pk\/Program\/([A-Za-z]+\([A-Za-z]+\))/g, (m, code) => PROGRAM_PAGES[code] ?? m)
     .replace(/<a\b[^>]*href="(https?:\/\/(?:www\.)?(?:pwr\.)?nu\.edu\.pk\b[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (m, href: string, inner: string) =>
       FILE.test(href) || /\/Career\/Details\//i.test(href) ? m : inner)
+    // "Click here" says nothing out of context: name where the link goes.
+    .replace(/(<a\b[^>]*href="([^"]+)"[^>]*>)(\s*(?:<strong>)?\s*)Click Here(\s*(?:<\/strong>)?\s*)<\/a>/gi, (m, open: string, href: string, pre: string, post: string) => {
+      const label = /eligibility/.test(href) ? 'Selection criteria for each program'
+        : /admissions\.nu\.edu\.pk/.test(href) ? 'Open the online admission portal' : null;
+      return label ? `${open}${pre}${label}${post}</a>` : m;
+    })
     // Leftovers from the official program pages' tab widget.
     .replace(/Program Info\s*\(\s*<a href="javascript:;">[^<]*<\/a>\s*\)/g, '')
-    .replace(/(^|>)\s*Tentative Study Plan\s*(?=<table)/g, '$1<h2>Tentative Study Plan</h2>');
+    .replace(/(^|>)\s*Tentative Study Plan\s*(?=<table)/g, '$1<h2>Tentative Study Plan</h2>')
+    // "<strong>Program Mission: </strong><br/>" labels become real headings.
+    .replace(/(<p>)?<strong>([A-Z][^<:]{3,70}):\s*<\/strong>\s*(?:<br\/>)?/g, (_, p = '', label: string) => `<h3>${label}</h3>${p}`)
+    .replace(/<p>\s*<\/p>/g, '');
 }
