@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
 import Carousel from '../ui/Carousel.astro';
+import SectionCta from '../ui/SectionCta.astro';
 import { NEWS } from '../../data/home';
 
 const fmt = (iso: string) =>
@@ -29,6 +30,7 @@ const fmt = (iso: string) =>
         </article>
       ))}
     </Carousel>
+    <SectionCta primary={{ label: 'All campus news', href: 'https://pwr.nu.edu.pk/news/' }} />
   </div>
 </section>
 

@@ -98,12 +98,11 @@ const instagram = SOCIALS.find((s) => s.icon === 'instagram')!;
             data-reel={r.id}
             data-wide={r.wide ? '' : undefined}
             data-title={r.title}
-            aria-label={`Play video: ${r.title}`}
           >
             <Image src={r.cover} alt="" widths={[400, 800]} sizes="(min-width: 992px) 360px, (min-width: 601px) 46vw, 92vw" loading="lazy" />
-            <span class="reel-tag"><Icon name="instagram" size={14} stroke={2} /> Reel</span>
+            <span class="reel-tag" aria-hidden="true"><Icon name="instagram" size={14} stroke={2} /> Reel</span>
             <span class="reel-play" aria-hidden="true"><Icon name="play-solid" size={26} /></span>
-            <span class="reel-title">{r.title}</span>
+            <span class="reel-title"><span class="sr-only">Play video: </span>{r.title}</span>
           </a>
         ))}
       </div>
@@ -191,7 +190,7 @@ const instagram = SOCIALS.find((s) => s.icon === 'instagram')!;
   .tile.hero .cap { font-size: 16px; padding: 40px 18px 14px; }
   .tile:hover .cap, .tile:focus-visible .cap { opacity: 1; transform: none; }
   @media (hover: none) { .cap { opacity: 1; transform: none; } }
-  .credit { margin-top: 18px; font-size: 13.5px; color: #777; }
+  .credit { margin-top: 18px; font-size: 13.5px; color: #666; }
   .credit a { color: var(--theme-ink); text-decoration: underline; text-underline-offset: 2px; }
 
   .reels-section { background: var(--lighter); }
