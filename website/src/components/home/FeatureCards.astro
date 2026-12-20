@@ -8,10 +8,10 @@ import { FEATURES } from '../../data/home';
       <div class="card" tabindex="0">
         <div class="face front">
           <Icon name={f.icon} size={72} stroke={1} class="ico" />
-          <h2>{f.title}</h2>
+          <p class="title" aria-hidden="true">{f.title}</p>
         </div>
         <div class="face back">
-          <h3>{f.title}</h3>
+          <h2>{f.title}</h2>
           <p>{f.text}</p>
         </div>
       </div>
@@ -31,9 +31,9 @@ import { FEATURES } from '../../data/home';
   }
   .front { background: #f5f5f5; border: 3px solid #e8e8e8; }
   .front :global(.ico) { color: #283037; margin-bottom: 18px; }
-  .front h2 { margin: 0; font-size: 24px; color: #333; }
+  .front .title { margin: 0; font-size: 24px; color: #333; }
   .back { background: var(--navy); padding: 30px; transform: rotateY(180deg); }
-  .back h3 { margin: 0 0 10px; color: var(--theme); font-size: 22px; }
+  .back h2 { margin: 0 0 10px; color: var(--theme); font-size: 22px; }
   .back p { margin: 0; color: #bbb; font-size: 13.5px; line-height: 1.7; }
   .card:hover .front, .card:focus-visible .front, .card:focus-within .front { transform: rotateY(-180deg); }
   .card:hover .back, .card:focus-visible .back, .card:focus-within .back { transform: rotateY(0); }
@@ -46,10 +46,10 @@ import { FEATURES } from '../../data/home';
     .card { height: auto; perspective: none; display: grid; grid-template-columns: 110px 1fr; border: 1px solid #e8e8e8; }
     .face { position: static; transform: none !important; backface-visibility: visible; }
     .front { border: 0; padding: 20px 10px; }
-    .front h2 { display: none; }
+    .front .title { display: none; }
     .front :global(.ico) { width: 54px; height: 54px; margin: 0; }
     .back { background: #fff; padding: 18px 18px 18px 0; align-items: flex-start; text-align: left; }
-    .back h3 { color: #333; font-size: 19px; }
+    .back h2 { color: #333; font-size: 19px; }
     .back p { color: var(--text); }
   }
 </style>

@@ -18,12 +18,13 @@ const synced = new Date(SYNCED_ON).toLocaleDateString('en-GB', { day: 'numeric',
 const officialUrl = `${OFFICIAL}/${page.officialPath}`;
 ---
 <BaseLayout
-  title={page.title}
+  title={page.seoTitle ?? page.title}
+  fullTitle={page.seoTitle !== undefined}
   description={page.description}
   officialPath={page.officialPath}
   breadcrumbs={[...crumbs, { name: page.title, href: `/${page.path}/` }]}
 >
-  <PageHeader title={page.title} crumbs={crumbs} />
+  <PageHeader title={page.heading ?? page.title} current={page.title} crumbs={crumbs} />
   <div class="section container-x layout">
     <article class="prose-page" set:html={html} />
     <Sidebar section={page.section} />
@@ -48,7 +49,7 @@ const officialUrl = `${OFFICIAL}/${page.officialPath}`;
     background: #f4f9fc; border-left: 3px solid var(--theme); font-size: 13px; color: #556;
   }
   .synced :global(svg) { flex: none; margin-top: 3px; color: var(--theme); }
-  .synced a { color: var(--theme); text-decoration: underline; }
+  .synced a { color: var(--theme-ink); text-decoration: underline; }
   @media (max-width: 991px) {
     .layout { grid-template-columns: minmax(0, 1fr); }
     .layout :global(.sidebar) { position: static; }

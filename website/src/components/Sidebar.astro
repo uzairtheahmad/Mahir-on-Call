@@ -50,7 +50,7 @@ const links = (group?.children ?? []).flatMap((c) => (c.children && !c.href.star
   ul { margin: 0; padding: 6px 0; list-style: none; }
   li a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 18px; font-size: 13.5px; color: #555; }
   li a:hover { color: var(--theme); background: #f7fafc; }
-  li a[aria-current='page'] { color: var(--theme); font-weight: 600; box-shadow: inset 3px 0 0 var(--theme); }
+  li a[aria-current='page'] { color: var(--theme-ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--theme); }
   li a :global(svg) { flex: none; opacity: .6; }
   .ask { padding: 22px; text-align: center; background: var(--lighter); }
   .ask h2 { background: none; color: #333; padding: 6px 0; border: 0; }

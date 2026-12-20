@@ -45,8 +45,9 @@ const REELS = [
 const instagram = SOCIALS.find((s) => s.icon === 'instagram')!;
 ---
 <BaseLayout
-  title="Campus in Pictures"
-  description="Photos and videos of the FAST-NUCES Peshawar campus in Hayatabad: the red-brick buildings at sunset and at night, lawns, graduation day and student life."
+  title="FAST Peshawar Campus in Pictures: Photos & Videos"
+  fullTitle
+  description="Photos and videos of the FAST University Peshawar (FAST-NUCES) campus in Hayatabad: the red-brick buildings at sunset and at night, lawns, graduation day and student life."
   officialPath="campus-in-pictures/"
   breadcrumbs={[{ name: 'About', href: '/about-campus/' }, { name: 'Campus in Pictures', href: '/campus-in-pictures/' }]}
 >
@@ -191,7 +192,7 @@ const instagram = SOCIALS.find((s) => s.icon === 'instagram')!;
   .tile:hover .cap, .tile:focus-visible .cap { opacity: 1; transform: none; }
   @media (hover: none) { .cap { opacity: 1; transform: none; } }
   .credit { margin-top: 18px; font-size: 13.5px; color: #777; }
-  .credit a { color: var(--theme); text-decoration: underline; text-underline-offset: 2px; }
+  .credit a { color: var(--theme-ink); text-decoration: underline; text-underline-offset: 2px; }
 
   .reels-section { background: var(--lighter); }
   .reels-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }

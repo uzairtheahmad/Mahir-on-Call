@@ -40,7 +40,7 @@ const {
 const site = Astro.site ?? new URL('https://fast-pwr-mahir.vercel.app');
 const selfUrl = new URL(Astro.url.pathname, site).href;
 const canonical = officialPath !== undefined ? `${OFFICIAL}/${officialPath}` : selfUrl;
-const pageTitle = fullTitle ? title : `${title} | FAST-NUCES Peshawar · ${SITE.project}`;
+const pageTitle = fullTitle ? title : `${title} | FAST University Peshawar · ${SITE.project}`;
 
 const og = await getImage({ src: ogDefault, width: 1200, height: 630, format: 'jpg', fit: 'cover' });
 const ogImage = new URL(og.src, site).href;

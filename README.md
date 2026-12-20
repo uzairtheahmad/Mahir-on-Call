@@ -12,25 +12,6 @@ Every admission season, thousands of students call the same numbers, ask the sam
 - Web-based conversational interface
 - Automated testing and validation
 
-## Campus website (`website/`)
-
-The `website/` folder is an [Astro](https://astro.build) rebuild of the [FAST-NUCES Peshawar campus website](https://pwr.nu.edu.pk), with the Mahir chat widget on every page:
-
-- Same design, photos and content as the original, rebuilt as a fast static site
-- Responsive layout with an accessible mobile menu, carousels and image gallery
-- SEO: structured data, sitemap, Open Graph tags and optimised images
-- The Mahir chat widget (text and voice) and an [About page](https://fast-pwr-mahir.vercel.app/about/) for the project and team
-
-> This website is an unofficial student project. It is not owned by, operated by or affiliated with FAST-NUCES or its Peshawar campus. It is owned by [Uzair Ahmad](https://uzairahmad.dev) and the Mahir on Call FYP team ([Arsalan Mateen](https://www.linkedin.com/in/arsalanmateen/), [Muhammad Sohaib](https://www.linkedin.com/in/muhammad-sohaib-khan-5b6b1b255/)). For anything official, visit [pwr.nu.edu.pk](https://pwr.nu.edu.pk).
-
-## Technologies
-
-- Backend: Python, FastAPI, LangChain, ChromaDB
-- Frontend: React, Vite, Tailwind CSS
-- Website: Astro, React, Tailwind CSS, hosted on Vercel
-- APIs: Whisper v3 large(STT), Coqui (TTS)
-- Other: python-dotenv, httpx
-
 ## Contributors
 
 - [Uzair Ahmad](https://uzairahmad.dev) (Team Lead) · [LinkedIn](https://www.linkedin.com/in/uzairtheahmad/)
