@@ -141,6 +141,11 @@ img { max-width: 100%; height: auto; }
 .prose-page th, .prose-page td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
 .prose-page thead th, .prose-page tr:first-child th { background: var(--navy); color: #fff; font-weight: 600; }
 .prose-page tbody tr:nth-child(even) { background: #fafafa; }
+.prose-page td.tick { text-align: center; vertical-align: middle; color: var(--theme); }
+.prose-page td.tick svg { display: inline-block; }
+.prose-page table:has(td.tick) th:not(:first-child) { text-align: center; }
+.prose-page td[colspan] h4 { margin: 0; font-size: 14px; color: var(--navy); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ── Mahir chat widget animations (from the bot's original frontend) ── */
 @keyframes wave {

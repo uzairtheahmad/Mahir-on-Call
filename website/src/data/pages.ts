@@ -52,9 +52,19 @@ export const INNER_PAGES: InnerPage[] = [
     description: 'The Electrical Engineering department at FAST-NUCES Peshawar: program objectives, outcomes and degrees.' },
 ];
 
+// The official site marks "offered" cells with an icon-font link (<a class="fa fa-check">),
+// which the copy keeps as an empty <a></a>. Draw a real checkmark there instead.
+const CHECK =
+  '<td class="tick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Offered"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td>';
+const NO_CHECK = '<td class="tick"><span class="visually-hidden">Not offered</span></td>';
+
 /** Cleaned HTML for a page, with tables wrapped so they scroll on phones. */
 export function pageHtml(key: InnerPage['key']): string {
-  return raw[key].html
+  let html = raw[key].html;
+  if (key === 'degree-programs') {
+    html = html.replace(/<td>\s*<a><\/a>\s*<\/td>/g, CHECK).replace(/<td>\s*<\/td>/g, NO_CHECK);
+  }
+  return html
     .replace(/<table/g, '<div class="table-wrap"><table')
     .replace(/<\/table>/g, '</table></div>');
 }
