@@ -16,7 +16,7 @@ export const SITE = {
 
 export const CONTACT = {
   phone: '+92 (0)91 111 128 128',
-  phoneHref: 'tel:+92091111128128',
+  phoneHref: 'tel:+9291111128128',
   timings: 'Mon-Fri 8:00-17:00',
   address: ['160 Industrial Estate,', 'Hayatabad, Peshawar, Pakistan.'],
   mapHref: 'https://goo.gl/maps/4t2KChWrtBPvrzbq9',

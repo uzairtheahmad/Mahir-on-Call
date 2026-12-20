@@ -1,0 +1,18 @@
+---
+// A small "copy to clipboard" button for phone numbers, emails and addresses.
+// Behaviour: src/scripts/copy-buttons.ts; styles: .copy-btn in global.css.
+import Icon from '../Icon.astro';
+
+interface Props {
+  value: string;
+  /** What is copied, read to screen readers: "Copy phone number +92 …". */
+  label: string;
+  tone?: 'light' | 'dark';
+}
+const { value, label, tone = 'light' } = Astro.props;
+---
+<button type="button" class:list={['copy-btn', tone]} data-copy={value} aria-label={`Copy ${label}`} title="Copy">
+  <span class="ic ic-copy"><Icon name="copy" size={15} stroke={2} /></span>
+  <span class="ic ic-done"><Icon name="check" size={15} stroke={2.4} /></span>
+  <span class="tip" aria-hidden="true">Copied</span>
+</button>

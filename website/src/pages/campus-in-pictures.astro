@@ -3,42 +3,188 @@ import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Lightbox from '../components/ui/Lightbox.astro';
+import Icon from '../components/Icon.astro';
+import { SOCIALS } from '../data/site';
 
+// Photos published by FAST-NUCES Peshawar on its official website (pwr.nu.edu.pk).
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*.jpg', { eager: true });
+const PHOTOS = [
+  { file: 'sunset', caption: 'The main building at sunset' },
+  { file: 'b', caption: 'Front lawn and main entrance at dusk' },
+  { file: 'night', caption: 'The campus lit up at night' },
+  { file: 'c', caption: 'Red-brick academic block under a stormy sky' },
+  { file: 'd', caption: 'Lawns and walkways between the blocks' },
+  { file: 'g', caption: 'Academic block lined with cypress trees' },
+  { file: 'e', caption: 'A corridor inside the academic block' },
+  { file: 'graduation', caption: 'Graduates on the steps of the main building' },
+  { file: 'independence-day', caption: 'Independence Day celebrations on the front lawn' },
+];
 const photos = await Promise.all(
-  Object.entries(files)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(async ([, mod], i) => ({
-      src: mod.default,
-      full: (await getImage({ src: mod.default, width: 1600, format: 'webp' })).src,
-      alt: `FAST-NUCES Peshawar campus, photo ${i + 1}`,
-    })),
+  PHOTOS.map(async (p) => {
+    const src = files[`../assets/gallery/${p.file}.jpg`].default;
+    return {
+      ...p,
+      src,
+      full: (await getImage({ src, width: 1600, format: 'webp' })).src,
+      alt: `${p.caption}, FAST-NUCES Peshawar campus`,
+    };
+  }),
 );
+
+// Reels posted by the campus's official Instagram account (@fast.pwr.official).
+const REELS = [
+  { id: 'DZKXyMwDZWv', title: 'Welcome to FAST-NUCES Peshawar Campus' },
+  { id: 'DbafLIWtL2H', title: 'Student life and societies' },
+  { id: 'DZ1oKHqjyfy', title: 'Inside the campus library' },
+  { id: 'DeJX0h9zxPF', title: 'Kalam Trip ’26' },
+  { id: 'DV8EooyjUpv', title: 'Ramzan Sports Night 2026' },
+  { id: 'DX6eCdXNfg0', title: 'Batch 2022 signing off' },
+];
+const instagram = SOCIALS.find((s) => s.icon === 'instagram')!;
 ---
 <BaseLayout
   title="Campus in Pictures"
-  description="Photos of the FAST-NUCES Peshawar campus in Hayatabad: the red-brick building, lawns, labs and grounds."
+  description="Photos and videos of the FAST-NUCES Peshawar campus in Hayatabad: the red-brick buildings at sunset and at night, lawns, graduation day and student life."
   officialPath="campus-in-pictures/"
   breadcrumbs={[{ name: 'About', href: '/about-campus/' }, { name: 'Campus in Pictures', href: '/campus-in-pictures/' }]}
 >
   <PageHeader title="Campus in Pictures" crumbs={[{ name: 'About', href: '/about-campus/' }]} />
+
   <section class="section">
-    <div class="container-x gallery">
-      {photos.map((p) => (
-        <a href={p.full} data-lightbox="campus" aria-label={`Open ${p.alt}`}>
-          <Image src={p.src} alt={p.alt} widths={[400, 800]} sizes="(min-width: 992px) 380px, (min-width: 576px) 50vw, 100vw" loading="lazy" />
+    <div class="container-x">
+      <div class="gallery">
+        {photos.map((p, i) => (
+          <a href={p.full} data-lightbox="campus" class:list={['tile', { hero: i === 0 }]} aria-label={`Open photo: ${p.caption}`}>
+            <Image
+              src={p.src}
+              alt={p.alt}
+              widths={i === 0 ? [600, 1200] : [400, 800]}
+              sizes={i === 0 ? '(min-width: 992px) 760px, 100vw' : '(min-width: 992px) 380px, (min-width: 576px) 50vw, 100vw'}
+              loading={i < 3 ? 'eager' : 'lazy'}
+            />
+            <span class="cap">{p.caption}</span>
+          </a>
+        ))}
+      </div>
+      <p class="credit">
+        Photos: FAST-NUCES Peshawar, from the{' '}
+        <a href="https://pwr.nu.edu.pk/campus-in-pictures/" target="_blank" rel="noopener">official campus website</a>.
+        Select a photo to see it full size.
+      </p>
+    </div>
+  </section>
+
+  <section class="section reels-section" aria-labelledby="reels-title">
+    <div class="container-x">
+      <div class="reels-head">
+        <div>
+          <h2 id="reels-title" class="section-title">Campus life <span class="accent">in motion</span></h2>
+          <p class="lead">Short videos from the campus’s official Instagram account.</p>
+        </div>
+        <a class="follow" href={instagram.href} target="_blank" rel="noopener">
+          <Icon name="instagram" size={18} /> Follow @fast.pwr.official
         </a>
-      ))}
+      </div>
+      <div class="reels">
+        {REELS.map((r) => (
+          <blockquote
+            class="instagram-media"
+            data-instgrm-permalink={`https://www.instagram.com/reel/${r.id}/?utm_source=ig_embed`}
+            data-instgrm-version="14"
+          >
+            <a href={`https://www.instagram.com/reel/${r.id}/`} target="_blank" rel="noopener" class="reel-fallback">
+              <Icon name="instagram" size={28} />
+              <strong>{r.title}</strong>
+              <span>Watch on Instagram</span>
+            </a>
+          </blockquote>
+        ))}
+      </div>
+      <ul class="socials" aria-label="FAST-NUCES Peshawar on social media">
+        {SOCIALS.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noopener"><Icon name={s.icon} size={16} /> {s.name === 'Twitter' ? 'X (Twitter)' : s.name}</a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
   <Lightbox />
 </BaseLayout>
 
+<script>
+  // Load Instagram's embed script only when the videos are about to scroll into view.
+  const reels = document.querySelector('.reels');
+  if (reels) {
+    const load = () => {
+      if (document.getElementById('ig-embed')) return;
+      const s = document.createElement('script');
+      s.id = 'ig-embed';
+      s.async = true;
+      s.src = 'https://www.instagram.com/embed.js';
+      document.body.append(s);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) { load(); io.disconnect(); }
+      }, { rootMargin: '600px 0px' });
+      io.observe(reels);
+    } else load();
+  }
+</script>
+
 <style>
   .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .gallery a { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #eee; }
-  .gallery :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
-  .gallery a:hover :global(img) { transform: scale(1.06); }
+  .tile { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #e9edf0; border-radius: 2px; }
+  .tile.hero { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .tile:hover :global(img), .tile:focus-visible :global(img) { transform: scale(1.05); }
+  .tile:focus-visible { outline: 3px solid var(--theme); outline-offset: 2px; }
+  .cap {
+    position: absolute; inset: auto 0 0 0; padding: 28px 14px 10px;
+    color: #fff; font-size: 13.5px; font-weight: 600; line-height: 1.35;
+    background: linear-gradient(transparent, rgba(10, 20, 28, .78));
+    opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s;
+  }
+  .tile.hero .cap { font-size: 16px; padding: 40px 18px 14px; }
+  .tile:hover .cap, .tile:focus-visible .cap { opacity: 1; transform: none; }
+  @media (hover: none) { .cap { opacity: 1; transform: none; } }
+  .credit { margin-top: 18px; font-size: 13.5px; color: #777; }
+  .credit a { color: var(--theme); text-decoration: underline; text-underline-offset: 2px; }
+
+  .reels-section { background: var(--lighter); }
+  .reels-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+  .reels-head :global(.section-title) { margin-bottom: 18px; }
+  .reels-head .lead { margin: 0; color: #666; }
+  .follow {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px;
+    background: var(--navy); color: #fff; font-size: 14px; font-weight: 600;
+    border-left: 4px solid var(--theme); transition: background .2s;
+  }
+  .follow:hover { background: var(--theme); color: #fff; }
+  .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .reels :global(.instagram-media), .reels :global(iframe.instagram-media) {
+    min-width: 0 !important; width: 100% !important; max-width: 540px !important; margin: 0 auto !important;
+    border-radius: 6px !important; border: 1px solid var(--line) !important; box-shadow: none !important; background: #fff;
+  }
+  .reel-fallback {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    min-height: 340px; padding: 24px; text-align: center; color: var(--navy);
+  }
+  .reel-fallback strong { font-size: 15px; }
+  .reel-fallback span { font-size: 13px; color: var(--theme); text-decoration: underline; }
+  .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 32px 0 0; padding: 0; list-style: none; }
+  .socials a {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line);
+    background: #fff; color: #444; font-size: 13.5px; border-radius: 999px; transition: border-color .2s, color .2s;
+  }
+  .socials a:hover { border-color: var(--theme); color: var(--theme); }
+
+  @media (max-width: 991px) { .reels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 767px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 480px) { .gallery { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .reels { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) {
+    .gallery { grid-template-columns: 1fr; }
+    .tile.hero { grid-column: auto; grid-row: auto; aspect-ratio: 4 / 3; }
+  }
 </style>

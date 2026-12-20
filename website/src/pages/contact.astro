@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Icon from '../components/Icon.astro';
+import CopyButton from '../components/ui/CopyButton.astro';
 import { CONTACT } from '../data/site';
 
 const PHONES = [
@@ -26,17 +27,31 @@ const PHONES = [
         <div class="card">
           <Icon name="phone" size={34} stroke={1.3} />
           <h3>Call Us</h3>
-          {PHONES.map((p) => <p><a href={p.href}>{p.label}</a></p>)}
+          {PHONES.map((p) => (
+            <p class="line">
+              <a href={p.href} aria-label={`Call ${p.label}`}>{p.label}</a>
+              <CopyButton value={p.href.replace('tel:', '')} label={`phone number ${p.label}`} />
+            </p>
+          ))}
         </div>
         <div class="card">
           <Icon name="map-pin" size={34} stroke={1.3} />
           <h3>Address</h3>
-          <p><a href={CONTACT.mapHref} target="_blank" rel="noopener">{CONTACT.address[0]}<br />{CONTACT.address[1]}</a></p>
+          <p class="line">
+            <a href={CONTACT.mapHref} target="_blank" rel="noopener">{CONTACT.address[0]}<br />{CONTACT.address[1]}</a>
+            <CopyButton value={`${CONTACT.address[0]} ${CONTACT.address[1]}`} label="address" />
+          </p>
+          <p class="sub"><a href={CONTACT.mapHref} target="_blank" rel="noopener">Get directions <Icon name="arrow-right" size={14} stroke={2} /></a></p>
         </div>
         <div class="card">
           <Icon name="mail" size={34} stroke={1.3} />
           <h3>Email</h3>
-          {CONTACT.emails.map((e) => <p><a href={`mailto:${e}`}>{e}</a></p>)}
+          {CONTACT.emails.map((e) => (
+            <p class="line">
+              <a href={`mailto:${e}`} aria-label={`Email ${e}`}>{e}</a>
+              <CopyButton value={e} label={`email address ${e}`} />
+            </p>
+          ))}
         </div>
       </div>
     </div>
@@ -46,7 +61,7 @@ const PHONES = [
     <div class="container-x split">
       <div>
         <h2 class="section-title">Interested in <span class="accent">discussing?</span></h2>
-        <p>
+        <p class="lead-text">
           Get instant answers about admissions, fee structure, hostels and degree programs from <strong>Mahir</strong>,
           our Urdu &amp; English voice assistant. You can also leave a message through the assistant and the team will get back to you.
         </p>
@@ -77,13 +92,19 @@ const PHONES = [
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
   .card { padding: 34px 24px; text-align: center; border: 1px solid var(--line); background: #fff; transition: box-shadow .25s, transform .25s; }
   .card:hover { box-shadow: 0 12px 30px rgba(0,0,0,.07); transform: translateY(-3px); }
-  .card :global(svg) { color: var(--theme); margin: 0 auto 12px; }
+  .card > :global(svg) { color: var(--theme); margin: 0 auto 12px; }
   .card h3 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
-  .card p { margin: 0 0 6px; }
+  .card p { margin: 0 0 4px; }
+  .card .line { display: flex; align-items: center; justify-content: center; gap: 4px; padding-left: 34px; }
+  .card .line a { word-break: break-word; }
   .card a:hover { color: var(--theme); }
+  .card .sub { margin-top: 10px; font-size: 13px; }
+  .card .sub a { display: inline-flex; align-items: center; gap: 6px; color: var(--theme); font-weight: 600; }
+
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
   .split p { font-size: 14.5px; }
-  .note { margin-top: 22px; font-size: 13px !important; color: #888; }
+  .split .lead-text { margin: 0 0 26px; }
+  .note { margin-top: 26px; font-size: 13px !important; color: #888; }
   .map { aspect-ratio: 4 / 3; background: #e5e5e5; border: 1px solid var(--line); }
   .map iframe { width: 100%; height: 100%; border: 0; }
   @media (max-width: 991px) { .cards, .split { grid-template-columns: 1fr; } }

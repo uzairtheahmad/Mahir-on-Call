@@ -38,6 +38,8 @@
 @layer base {
 html {
   scroll-behavior: smooth;
+  /* In-page links land below the sticky announcement bar and navbar. */
+  scroll-padding-top: calc(var(--disclaimer-h, 0px) + var(--header-h) + 12px);
   -webkit-text-size-adjust: 100%;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -116,7 +118,7 @@ img { max-width: 100%; height: auto; }
 .btn-sm { padding: 5px 16px; font-size: 12px; }
 
 /* Rich text from the mirrored inner pages */
-.prose-page { color: var(--text); font-size: 14.5px; line-height: 1.8; }
+.prose-page { color: var(--text); font-size: 14.5px; line-height: 1.8; overflow-wrap: anywhere; }
 .prose-page > * + * { margin-top: 1em; }
 .prose-page h2, .prose-page h3, .prose-page h4, .prose-page h5 {
   color: #333; font-weight: 600; margin-top: 1.6em; margin-bottom: .4em;
@@ -136,12 +138,12 @@ img { max-width: 100%; height: auto; }
 .prose-page a:hover { color: var(--navy); }
 .prose-page strong, .prose-page b { color: #444; font-weight: 600; }
 .prose-page img { display: block; margin: 1.2em auto; border-radius: 2px; }
-.prose-page .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.2em 0; border: 1px solid var(--line); }
+.prose-page .table-wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.2em 0; border: 1px solid var(--line); }
 .prose-page table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 520px; }
 .prose-page th, .prose-page td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
 .prose-page thead th, .prose-page tr:first-child th { background: var(--navy); color: #fff; font-weight: 600; }
 .prose-page tbody tr:nth-child(even) { background: #fafafa; }
-.prose-page td.tick { text-align: center; vertical-align: middle; color: var(--theme); }
+.prose-page td.tick { position: relative; text-align: center; vertical-align: middle; color: var(--theme); }
 .prose-page td.tick svg { display: inline-block; }
 .prose-page table:has(td.tick) th:not(:first-child) { text-align: center; }
 .prose-page td[colspan] h4 { margin: 0; font-size: 14px; color: var(--navy); }
@@ -187,3 +189,34 @@ img { max-width: 100%; height: auto; }
 @keyframes confirm-pop-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 .confirm-fade-in { animation: confirm-fade-in .18s ease-out both; }
 .confirm-pop-in { animation: confirm-pop-in .22s ease-out both; }
+
+/* Left-aligned body text is easier to read than the original's justified text (no rivers of spaces). */
+.prose-page p, .prose-page li, .prose-page [style*="justify"] { text-align: left !important; }
+/* Keep an email/phone link and its copy button together on one line. */
+.copy-wrap { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; max-width: 100%; }
+.copy-wrap a { overflow-wrap: anywhere; white-space: normal; }
+
+/* Copy-to-clipboard buttons (components/ui/CopyButton.astro). */
+.copy-btn {
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: 30px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: #9aa4ab; cursor: pointer;
+  transition: color .2s, background .2s, border-color .2s;
+  vertical-align: middle;
+}
+.copy-btn:hover, .copy-btn:focus-visible { color: var(--theme); background: rgba(1, 163, 222, .08); border-color: rgba(1, 163, 222, .25); }
+.copy-btn:focus-visible { outline: 2px solid var(--theme); outline-offset: 1px; }
+.copy-btn.dark { color: rgba(255, 255, 255, .55); }
+.copy-btn.dark:hover, .copy-btn.dark:focus-visible { color: #fff; background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .2); }
+.ic { grid-area: 1 / 1; display: grid; place-items: center; transition: opacity .2s, transform .2s; }
+.ic-done { opacity: 0; transform: scale(.6); color: #16a34a; }
+.copy-btn.done .ic-copy { opacity: 0; transform: scale(.6); }
+.copy-btn.done .ic-done { opacity: 1; transform: none; }
+.tip {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 4px);
+  padding: 3px 8px; border-radius: 4px; background: #16a34a; color: #fff;
+  font-size: 11px; font-weight: 600; line-height: 1.4; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.copy-btn.done .tip { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) { .copy-btn { width: 36px; height: 36px; } }

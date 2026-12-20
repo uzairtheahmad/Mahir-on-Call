@@ -76,14 +76,17 @@ const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noop
     }
   });
   // Shadow once the bar sticks.
-  const onScroll = () => nav?.classList.toggle('stuck', (nav?.getBoundingClientRect().top ?? 1) <= 0 && window.scrollY > 0);
+  const onScroll = () => {
+    const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--disclaimer-h')) || 0;
+    nav?.classList.toggle('stuck', (nav?.getBoundingClientRect().top ?? 1) <= top + 0.5 && window.scrollY > 0);
+  };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 </script>
 
 <style>
   .mainnav {
-    position: sticky; top: 0; z-index: 40;
+    position: sticky; top: var(--disclaimer-h, 0px); z-index: 40;
     background: var(--navy);
     border-bottom: 1px solid #1e3a4a;
     transition: box-shadow .2s ease;
