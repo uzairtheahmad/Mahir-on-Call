@@ -1,8 +1,8 @@
 // Shared site-wide data: navigation, contact details, team.
-// Links that this rebuild doesn't host point to the official campus website.
+// Every page is hosted here; the only external links are online services (admission
+// portal, degree verification, library catalogue) and social media.
 
 export const OFFICIAL = 'https://pwr.nu.edu.pk';
-const off = (path: string) => `${OFFICIAL}/${path}`;
 
 export const SITE = {
   name: 'FAST-NUCES Peshawar',
@@ -31,9 +31,9 @@ export const SOCIALS = [
 ] as const;
 
 export const TOP_LINKS = [
-  { label: 'Career', href: 'http://www.nu.edu.pk/Career' },
-  { label: 'Library', href: 'https://nu.insigniails.com/' },
-  { label: 'Tenders', href: off('tenders/') },
+  { label: 'Career', href: '/careers/' },
+  { label: 'Library', href: '/library/' },
+  { label: 'Tenders', href: '/tenders/' },
 ];
 
 export type NavItem = { label: string; href: string; children?: NavItem[] };
@@ -49,7 +49,7 @@ export const NAV: NavItem[] = [
       { label: 'Director Message', href: '/director-message/' },
       { label: 'Campus Facilities', href: '/campus-facilities/' },
       { label: 'Library', href: '/library/' },
-      { label: 'Campus Staff', href: off('staff') },
+      { label: 'Campus Staff', href: '/staff/' },
       { label: 'Campus in Pictures', href: '/campus-in-pictures/' },
     ],
   },
@@ -62,15 +62,15 @@ export const NAV: NavItem[] = [
       { label: 'IQAE Evaluators', href: '/qec/evaluators/' },
       {
         label: 'Capacity Building',
-        href: off('faculty-staff-trainings/'),
+        href: '/qec/trainings/',
         children: [
-          { label: 'Faculty/Staff Trainings', href: off('faculty-staff-trainings/') },
-          { label: 'Contributions', href: off('contributions/') },
-          { label: 'Participations', href: off('participations/') },
+          { label: 'Faculty/Staff Trainings', href: '/qec/trainings/' },
+          { label: 'Contributions', href: '/qec/contributions/' },
+          { label: 'Participations', href: '/qec/participations/' },
         ],
       },
-      { label: 'Downloads', href: off('qec-downloads/') },
-      { label: 'Events', href: off('qec-events/') },
+      { label: 'Downloads', href: '/qec/downloads/' },
+      { label: 'Events', href: '/qec/events/' },
     ],
   },
   {
@@ -81,9 +81,12 @@ export const NAV: NavItem[] = [
       { label: 'Degree Programs', href: '/admissions/degree-programs/' },
       { label: 'Admission Schedule', href: '/admissions/schedule/' },
       { label: 'Fee Structure', href: '/admissions/fee-structure/' },
+      { label: 'Eligibility Criteria', href: '/admissions/eligibility-criteria/' },
+      { label: 'Entry Test', href: '/admissions/entry-test/' },
+      { label: 'Merit Calculator', href: '/admissions/merit-calculator/' },
+      { label: 'Loans & Scholarships', href: '/admissions/scholarships/' },
+      { label: 'Admission FAQs', href: '/admissions/faq/' },
       { label: 'Apply Now', href: 'https://admissions.nu.edu.pk/OLAR/Login' },
-      { label: 'Eligibility Criteria', href: 'http://www.nu.edu.pk/Admissions/EligibilityCriteria' },
-      { label: 'Loans & Scholarships', href: 'https://nu.edu.pk/Admissions/Scholarship' },
     ],
   },
   {
@@ -92,14 +95,14 @@ export const NAV: NavItem[] = [
     children: [
       {
         label: 'Computer Engineering',
-        href: off('ce-faculty'),
-        children: [{ label: 'Faculty Members', href: off('ce-faculty') }],
+        href: '/departments/faculty/computer-engineering/',
+        children: [{ label: 'Faculty Members', href: '/departments/faculty/computer-engineering/' }],
       },
       {
         label: 'Computer Science',
         href: '/departments/computer-science/',
         children: [
-          { label: 'Faculty Members', href: off('cs-faculty/') },
+          { label: 'Faculty Members', href: '/departments/faculty/computer-science/' },
           { label: 'Degrees offered CS', href: '/departments/computer-science/' },
         ],
       },
@@ -107,28 +110,26 @@ export const NAV: NavItem[] = [
         label: 'Electrical Engineering',
         href: '/departments/electrical-engineering/',
         children: [
-          { label: 'Faculty Members', href: off('ee-faculty/') },
-          { label: 'Outcome Based Education', href: off('outcome_based_education') },
-          { label: 'CPD Activities', href: off('cpd-activities/') },
+          { label: 'Faculty Members', href: '/departments/faculty/electrical-engineering/' },
+          { label: 'Outcome Based Education', href: '/departments/electrical-engineering/outcome-based-education/' },
+          { label: 'CPD Activities', href: '/departments/electrical-engineering/cpd-activities/' },
           { label: 'Degrees offered', href: '/departments/electrical-engineering/' },
         ],
       },
       {
         label: 'Science & Humanities',
-        href: off('sh-faculty/'),
-        children: [{ label: 'Faculty Members', href: off('sh-faculty/') }],
+        href: '/departments/faculty/sciences-humanities/',
+        children: [{ label: 'Faculty Members', href: '/departments/faculty/sciences-humanities/' }],
       },
-      { label: 'HEC Approved Faculty', href: off('hec-faculty/') },
+      { label: 'HEC Approved Faculty', href: '/departments/faculty/hec-approved/' },
     ],
   },
   {
     label: 'Research',
-    href: off('CiRL/'),
+    href: '/research/cocl/',
     children: [
-      { label: 'CiRL', href: off('CiRL/') },
-      { label: 'NUSys', href: off('nusys/') },
-      { label: 'HPC Facility', href: 'http://121.52.146.108/' },
-      { label: 'CoCL', href: off('coCL/index.php') },
+      { label: 'CoCL', href: '/research/cocl/' },
+      { label: 'NUSyS Lab', href: '/research/nusys/' },
     ],
   },
   {
@@ -136,14 +137,14 @@ export const NAV: NavItem[] = [
     href: '/student/hostel/',
     children: [
       { label: 'Campus Hostel', href: '/student/hostel/' },
-      { label: 'Final Year Project', href: off('final_year_project/') },
-      { label: 'Notice Board', href: off('noticeboard/') },
-      { label: 'Societies', href: off('societies/') },
-      { label: 'Code of Conduct', href: off('code-of-conduct/') },
-      { label: 'Academic Calendar', href: off('academic-calendar/') },
-      { label: 'Dean List', href: 'http://nu.edu.pk/Campus/Peshawar/DeanLists' },
-      { label: 'Academic Rules', href: 'http://nu.edu.pk/Student/Rules' },
-      { label: 'Academic Grading', href: 'http://nu.edu.pk/Student/Grading' },
+      { label: 'Final Year Project', href: '/student/final-year-projects/' },
+      { label: 'Notice Board', href: '/student/notice-board/' },
+      { label: 'Societies', href: '/student/societies/' },
+      { label: 'Code of Conduct', href: '/student/code-of-conduct/' },
+      { label: 'Academic Calendar', href: '/student/academic-calendar/' },
+      { label: 'Dean List', href: '/student/deans-list/' },
+      { label: 'Academic Rules', href: '/student/academic-rules/' },
+      { label: 'Grading & GPA Calculator', href: '/student/grading/' },
       { label: 'Degree Verification', href: 'http://www.nu.edu.pk/Student/dvp' },
       { label: 'Anti Harassment Committee', href: '/student/anti-harassment/' },
     ],

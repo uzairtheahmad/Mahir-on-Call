@@ -1,0 +1,131 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { LEVELS } from '../../data/admissions';
+const ug = LEVELS[0]?.programs ?? [];
+---
+<InnerLayout
+  title="FAST University Eligibility Criteria 2026: BS, MS & PhD Admission Requirements"
+  description="FAST NUCES eligibility criteria for BS, MS and PhD admission: minimum Matric and FSc marks, accepted entry tests (NU test, SAT, NTS, HAT) and merit weightage for every program."
+  heading="FAST Eligibility Criteria"
+  crumb="Eligibility Criteria"
+  section="Admissions"
+  sectionHref="/admissions/how-to-apply/"
+  source="official"
+>
+  <p class="lead-text">
+    Before you apply to FAST University, check that you meet the minimum marks for your program and pick one
+    accepted admission test. For BS programs you need at least 60% in Matric (SSC) and 50–60% in FSc (HSSC),
+    depending on the program. Merit then combines your entry test, FSc and Matric marks; work out yours with the
+    <a href="/admissions/merit-calculator/">FAST merit calculator</a>.
+  </p>
+
+  <nav class="toc" aria-label="Programs on this page">
+    {LEVELS.map((l) => (
+      <div>
+        <p class="toc-h">{l.level}</p>
+        <ul>{l.programs.map((p) => <li><a href={`#${p.slug}`}>{p.title}</a></li>)}</ul>
+      </div>
+    ))}
+  </nav>
+
+  {LEVELS.map((l) => (
+    <section class="level">
+      <h2>{l.level}</h2>
+      {l.level.startsWith('Under') && (
+        <p class="hint">Students waiting for their FSc (HSSC) result can also apply. BS programs run full time for four years (eight semesters).</p>
+      )}
+      {l.programs.map((p) => (
+        <article class="program" id={p.slug}>
+          <h3>{p.title}</h3>
+          {p.degrees.length > 0 && (
+            <ul class="chips" aria-label="Degrees">{p.degrees.map((d) => <li>{d}</li>)}</ul>
+          )}
+          <div class="cols">
+            <div>
+              <h4><Icon name="check" size={15} stroke={2.4} /> Eligibility</h4>
+              <table>
+                <thead><tr><th scope="col">Requirement</th><th scope="col">Minimum</th></tr></thead>
+                <tbody>{p.eligibility.map((e) => <tr><td>{e.what}</td><td>{e.req}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <div>
+              <h4><Icon name="note" size={15} /> Admission test</h4>
+              {p.testNote && <p class="small">{p.testNote}:</p>}
+              <ul class="tests">{p.tests.map((t) => <li>{t}</li>)}</ul>
+              {p.weights.length > 0 && (
+                <>
+                  <h4><Icon name="sparkles" size={15} /> Merit weightage</h4>
+                  <ul class="weights">
+                    {p.weights.map((w) => (
+                      <li>
+                        <span class="w-label">{w.what.replace(/^Weightage of\s*/i, '')}</span>
+                        <span class="w-bar" aria-hidden="true"><span style={`width:${w.pct ?? 0}%`}></span></span>
+                        <span class="w-val">{w.raw}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
+          {p.notes.length > 0 && (
+            <details class="notes">
+              <summary>Notes for {p.title}</summary>
+              <ul>{p.notes.map((n) => <li>{n.replace(/^•\s*/, '')}</li>)}</ul>
+            </details>
+          )}
+        </article>
+      ))}
+    </section>
+  ))}
+
+  <div class="next">
+    <a href="/admissions/merit-calculator/" class="btn btn-theme">Calculate your merit <Icon name="arrow-right" size={14} /></a>
+    <a href="/admissions/entry-test/" class="btn btn-outline">Entry test pattern</a>
+    <a href="/admissions/how-to-apply/" class="btn btn-outline">How to apply</a>
+  </div>
+</InnerLayout>
+
+<style>
+  .toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin: 0 0 30px; padding: 18px 20px; background: #f7f9fb; border: 1px solid var(--line); }
+  .toc-h { margin: 0 0 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #555; }
+  .toc ul { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .toc li + li { margin-top: 4px; }
+  .toc a { color: var(--theme-ink); text-decoration: underline; text-underline-offset: 2px; }
+  .level + .level { margin-top: 40px; }
+  .level > h2 { position: relative; margin: 0 0 14px; padding-bottom: 10px; font-size: 24px; font-weight: 600; color: #333; }
+  .level > h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 50px; height: 2px; background: var(--theme); }
+  .hint { margin: 0 0 18px; font-size: 14px; color: #555; }
+  .program { margin-bottom: 22px; padding: 22px; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--theme); scroll-margin-top: 140px; }
+  .program h3 { margin: 0 0 12px; font-size: 18px; font-weight: 600; color: #222; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+  .chips li { padding: 4px 10px; font-size: 12.5px; background: #eef6fa; color: #1d4f66; border-radius: 999px; }
+  .cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
+  h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #333; text-transform: uppercase; letter-spacing: .04em; }
+  h4 :global(svg) { color: var(--theme-ink); }
+  .cols > div > h4:not(:first-child) { margin-top: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; padding: 8px 10px; background: var(--navy); color: #fff; font-weight: 600; }
+  td { padding: 8px 10px; border-bottom: 1px solid #eee; vertical-align: top; color: #444; }
+  td:last-child { font-weight: 600; color: #222; white-space: nowrap; }
+  .small { margin: 0 0 6px; font-size: 13px; color: #555; }
+  .tests { margin: 0; padding-left: 1.2em; font-size: 14px; color: #333; }
+  .tests li + li { margin-top: 3px; }
+  .weights { margin: 0; padding: 0; list-style: none; }
+  .weights li { display: grid; grid-template-columns: 1fr 70px; gap: 4px 10px; align-items: center; margin-bottom: 10px; font-size: 13px; color: #444; }
+  .w-label { grid-column: 1 / -1; }
+  .w-bar { height: 8px; background: #edf1f4; border-radius: 4px; overflow: hidden; }
+  .w-bar span { display: block; height: 100%; background: var(--theme-ink); }
+  .w-val { font-weight: 700; color: #222; text-align: right; }
+  .notes { margin-top: 16px; font-size: 13px; color: #555; }
+  .notes summary { cursor: pointer; font-weight: 600; color: var(--theme-ink); min-height: 24px; }
+  .notes ul { margin: 8px 0 0; padding-left: 1.2em; }
+  .notes li + li { margin-top: 4px; }
+  .next { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  @media (max-width: 767px) {
+    .cols { grid-template-columns: 1fr; }
+    .program { padding: 16px; }
+    td:last-child { white-space: normal; }
+  }
+</style>

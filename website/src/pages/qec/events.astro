@@ -1,0 +1,22 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import EventList from '../../components/EventList.astro';
+import { QEC_EVENTS } from '../../data/official';
+---
+<InnerLayout
+  title="QEC Events: Workshops, Seminars & Trainings | FAST-NUCES Peshawar"
+  description={`${QEC_EVENTS.length} workshops, seminars, trainings and accreditation visits organised by the Quality Enhancement Cell (QEC) at FAST-NUCES Peshawar.`}
+  heading="QEC Events"
+  crumb="Events"
+  section="QEC"
+  sectionHref="/qec/about-iqae/"
+  officialPath="qec-events/"
+  source="official"
+>
+  <p class="lead-text">
+    The Quality Enhancement Cell at FAST-NUCES Peshawar runs workshops, seminars and trainings for faculty and
+    staff, and hosts the assessment teams that review each degree program. Here are all {QEC_EVENTS.length} events
+    on record, newest first.
+  </p>
+  <EventList events={QEC_EVENTS} />
+</InnerLayout>

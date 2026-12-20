@@ -1,0 +1,65 @@
+---
+// Event list (QEC events, CPD activities) with a date badge; each item is linkable by #event-<id>.
+import Icon from './Icon.astro';
+import { localizeLinks, type EventItem } from '../data/official';
+
+interface Props { events: (EventItem & { id: number; when: Date | null })[] }
+const { events } = Astro.props;
+const years = [...new Set(events.map((e) => e.when?.getFullYear()).filter(Boolean))] as number[];
+---
+<p class="jump">
+  <span>Jump to year:</span>
+  {years.map((y) => <a href={`#year-${y}`}>{y}</a>)}
+</p>
+<ol class="events">
+  {events.map((e, i) => {
+    const y = e.when?.getFullYear();
+    const first = y && events.findIndex((x) => x.when?.getFullYear() === y) === i;
+    return (
+      <li id={`event-${e.id}`} class="event">
+        {first && <h2 id={`year-${y}`} class="year">{y}</h2>}
+        <article>
+          <div class="date" aria-hidden="true">
+            <span class="d">{e.when?.getDate() ?? ''}</span>
+            <span class="m">{e.when?.toLocaleDateString('en-GB', { month: 'short' }) ?? ''}</span>
+          </div>
+          <div class="body">
+            <h3>{e.title}</h3>
+            <p class="meta">
+              {e.when && <span><Icon name="calendar" size={12} /> <time datetime={e.when.toISOString().slice(0, 10)}>{e.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time></span>}
+              {e.venue && <span><Icon name="map-pin" size={12} /> {e.venue}</span>}
+              {e.host && <span><Icon name="users" size={12} /> {e.host}</span>}
+            </p>
+            <div class="text" set:html={localizeLinks(e.html)} />
+          </div>
+          {e.image && <img src={e.image} alt={e.title} loading="lazy" decoding="async" />}
+        </article>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .jump { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 24px; font-size: 13px; color: #555; }
+  .jump a { display: inline-grid; place-items: center; min-width: 52px; min-height: 32px; padding: 0 10px; border: 1px solid var(--line); background: #fff; color: #333; }
+  .jump a:hover { border-color: var(--theme-ink); color: var(--theme-ink); }
+  .events { margin: 0; padding: 0; list-style: none; }
+  .year { margin: 26px 0 14px; padding-bottom: 8px; font-size: 20px; font-weight: 600; color: #333; border-bottom: 2px solid var(--line); scroll-margin-top: 140px; }
+  .event { scroll-margin-top: 140px; }
+  .event:first-child .year { margin-top: 0; }
+  article { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; padding: 16px 0; border-bottom: 1px solid #eee; }
+  .event:target article { background: #f4f9fc; outline: 2px solid var(--theme); outline-offset: 6px; }
+  .date { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 64px; background: var(--navy); color: #fff; border-bottom: 3px solid var(--theme); }
+  .d { font-size: 22px; font-weight: 700; line-height: 1; }
+  .m { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+  h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: #333; line-height: 1.4; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 8px; font-size: 12px; color: #666; }
+  .meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .text :global(p) { margin: 0 0 8px; font-size: 13.5px; line-height: 1.7; color: #555; }
+  img { width: 150px; height: 100px; object-fit: cover; background: #f3f3f3; }
+  @media (max-width: 640px) {
+    article { grid-template-columns: 52px minmax(0, 1fr); }
+    .date { height: 52px; }
+    img { grid-column: 1 / -1; width: 100%; height: auto; max-height: 220px; }
+  }
+</style>

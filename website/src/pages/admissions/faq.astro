@@ -1,0 +1,89 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { FAQ, plain, localizeLinks } from '../../data/official';
+
+const GROUPS = [
+  { id: 'applying', title: 'Applying to FAST', icon: 'note', test: /apply|upload|document|foreign|transfer|migrate|pre-medical|programs (are )?offered|MS programs/i },
+  { id: 'tests', title: 'Entry test, merit and eligibility', icon: 'sparkles', test: /test|merit|SAT|NTS|HAT|Selection Criteria/i },
+  { id: 'fees', title: 'Fees, scholarships and payment', icon: 'shield', test: /fee|afford|install|refund|pay|scholarship/i },
+  { id: 'campus', title: 'Campus, contact and accreditation', icon: 'university', test: /./ },
+] as const;
+
+const notice = FAQ.find((f) => /important notice/i.test(f.q));
+const items = FAQ.filter((f) => f !== notice && !/^official links$/i.test(f.q.trim()));
+const grouped = GROUPS.map((g) => ({ ...g, items: [] as typeof items }));
+for (const f of items) grouped.find((g) => g.test.test(f.q))!.items.push(f);
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.html, 1000) } })),
+};
+const anchor = (q: string) => q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+---
+<InnerLayout
+  title="FAST Admission FAQs 2026: Tests, Fee, Merit, Hostel & More"
+  description="Answers to common FAST NUCES admission questions: how to apply, accepted tests (NU test, SAT, NTS, HAT), merit, fee per credit hour, refunds, scholarships, hostels and transfers."
+  heading="FAST Admission FAQs"
+  crumb="FAQs"
+  section="Admissions"
+  sectionHref="/admissions/how-to-apply/"
+  jsonLd={[ld]}
+  source="official"
+>
+  <p class="lead-text">
+    The questions applicants ask FAST-NUCES most often, answered in one place. Can't find yours? Ask Mahir, our
+    AI assistant, in the chat at the bottom of the page, or <a href="/contact/">contact the campus</a>.
+  </p>
+
+  <nav class="jump" aria-label="FAQ topics">
+    {grouped.map((g) => <a href={`#${g.id}`}><Icon name={g.icon} size={15} />{g.title}<span>{g.items.length}</span></a>)}
+  </nav>
+
+  {grouped.map((g) => (
+    <section id={g.id}>
+      <h2 class="page-h2">{g.title}</h2>
+      <div class="faq-list">
+        {g.items.map((f) => (
+          <details id={anchor(f.q)}>
+            <summary>{f.q}</summary>
+            <div class="answer prose-page" set:html={localizeLinks(f.html)} />
+          </details>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  {notice && (
+    <aside class="notice" aria-labelledby="notice-h">
+      <h2 class="page-h2" id="notice-h"><Icon name="info" size={18} /> Before you pay the admission fee</h2>
+      <div set:html={notice.html} />
+    </aside>
+  )}
+</InnerLayout>
+
+<script>
+  // Open the question a link points to (#how-can-i-apply-for-admission).
+  const open = () => {
+    const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el instanceof HTMLDetailsElement) el.open = true;
+  };
+  open();
+  addEventListener('hashchange', open);
+</script>
+
+<style>
+  .jump { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 30px; }
+  .jump a { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 14px; background: #f7f9fb; border: 1px solid var(--line); font-size: 14px; font-weight: 600; color: #333; }
+  .jump a:hover { border-color: var(--theme-ink); color: var(--theme-ink); }
+  .jump :global(svg) { flex: none; color: var(--theme-ink); }
+  .jump span { margin-left: auto; padding: 1px 8px; font-size: 12px; background: #fff; border: 1px solid var(--line); border-radius: 999px; color: #555; }
+  section { margin-top: 30px; scroll-margin-top: 140px; }
+  .answer { padding: 0 16px 6px; font-size: 14px; }
+  .notice { margin-top: 36px; padding: 20px 22px; background: #fff8ec; border-left: 3px solid #d48806; }
+  .notice h2 { padding: 0; font-size: 18px; }
+  .notice h2::after { display: none; }
+  .notice h2 :global(svg) { color: #ad6800; }
+  .notice :global(ul) { margin: 8px 0 0; padding-left: 1.2em; font-size: 14px; color: #444; }
+</style>

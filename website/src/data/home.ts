@@ -17,7 +17,7 @@ import msp from '../assets/home/societies/msp.jpg';
 import quran from '../assets/home/societies/quran.jpg';
 import wakeup from '../assets/home/societies/wakeup.jpg';
 import ieee from '../assets/home/societies/ieee.jpg';
-import { OFFICIAL } from './site';
+import { newsHref, eventHref } from './official';
 
 export const SLIDES = [
   {
@@ -62,7 +62,7 @@ export const WELCOME = {
   ],
 };
 
-const news = (id: number) => `${OFFICIAL}/news-detail/?news-detail=${id}`;
+const news = newsHref;
 export const NEWS = [
   {
     title: 'Discount on Zong Packages for Students',
@@ -115,7 +115,7 @@ export const FUNFACTS = [
   { icon: 'cup', value: 93, label: 'Achievements' },
 ];
 
-const event = (id: number) => `${OFFICIAL}/upcoming-event-detail/?event_detail=${id}`;
+const event = eventHref;
 export const EVENTS = [
   { title: 'Quality Assurance in Higher Education Institutions Seminar', date: '2015-06-01', venue: 'QEC-PWR', text: 'QEC-PWR arranged a seminar on…', href: event(187) },
   { title: 'Outcome-Based Education Seminar', date: '2015-07-29', venue: 'QEC-PWR', text: 'QEC-PWR arranged a seminar on…', href: event(186) },
@@ -138,11 +138,11 @@ export const VIDEO = {
 export const PROGRAMS = [
   { level: 'BS', title: 'Computer Science', text: 'Impart in-depth understanding of Computer Science field according to international standards.', href: '/departments/computer-science/', image: prog1 },
   { level: 'BS', title: 'Software Engineering', text: 'Apply Software Engineering principles & best practices across every phase of the Software Development Life Cycle.', href: '/departments/software-engineering/', image: prog3 },
-  { level: 'MS', title: 'Data Science', text: 'This program equips students to transform data into actionable insights that enable one to make…', href: 'http://nu.edu.pk/Program/MS(DS)', image: prog4 },
-  { level: 'MS', title: 'Computer Science', text: 'The MS (Computer Science) comprises of both course work as well as research component.', href: 'http://nu.edu.pk/Program/MS(CS)', image: prog1 },
-  { level: 'MS', title: 'Electrical Engineering', text: 'This program prepares a graduate in Electrical Engineering to acquire expertise in a…', href: 'http://nu.edu.pk/Program/MS(EE)', image: prog2 },
-  { level: 'PhD', title: 'Computer Science', text: 'The PhD program requires candidates to undertake a number of graduate level…', href: 'http://nu.edu.pk/Program/PhD(CS)', image: prog1 },
-  { level: 'PhD', title: 'Electrical Engineering', text: 'The PhD program requires candidates to undertake a number of graduate level…', href: 'http://nu.edu.pk/Program/PhD(EE)', image: prog2 },
+  { level: 'MS', title: 'Data Science', text: 'This program equips students to transform data into actionable insights that enable one to make…', href: '/admissions/programs/ms-data-science/', image: prog4 },
+  { level: 'MS', title: 'Computer Science', text: 'The MS (Computer Science) comprises of both course work as well as research component.', href: '/admissions/programs/ms-computer-science/', image: prog1 },
+  { level: 'MS', title: 'Electrical Engineering', text: 'This program prepares a graduate in Electrical Engineering to acquire expertise in a…', href: '/admissions/programs/ms-electrical-engineering/', image: prog2 },
+  { level: 'PhD', title: 'Computer Science', text: 'The PhD program requires candidates to undertake a number of graduate level…', href: '/admissions/programs/phd-computer-science/', image: prog1 },
+  { level: 'PhD', title: 'Electrical Engineering', text: 'The PhD program requires candidates to undertake a number of graduate level…', href: '/admissions/programs/phd-electrical-engineering/', image: prog2 },
 ];
 
 // Alumni quotes, verbatim from the official homepage (outdated 2020 admission notices removed).

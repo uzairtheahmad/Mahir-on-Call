@@ -1,0 +1,21 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import EventList from '../../../components/EventList.astro';
+import { CPD_EVENTS } from '../../../data/official';
+---
+<InnerLayout
+  title="CPD Activities for Engineers | Electrical Engineering, FAST Peshawar"
+  description="Continuing Professional Development (CPD) courses and workshops for engineers at FAST-NUCES Peshawar, a PEC registered Professional Engineering Body."
+  heading="CPD Activities"
+  section="Departments"
+  sectionHref="/departments/computer-science/"
+  officialPath="cpd-activities/"
+  source="official"
+>
+  <p class="lead-text">
+    FAST-NUCES Peshawar is registered with the Pakistan Engineering Council (PEC) as a Professional Engineering
+    Body, so it can run Continuing Professional Development (CPD) courses for practising engineers. These are the
+    CPD activities held by the Electrical Engineering department.
+  </p>
+  <EventList events={CPD_EVENTS} />
+</InnerLayout>

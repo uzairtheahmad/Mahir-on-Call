@@ -1,0 +1,122 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { OFFICIAL_PAGES } from '../../data/official';
+import { MERIT_PROGRAMS } from '../../data/admissions';
+
+// The official test pattern table (nu.edu.pk/Admissions/TestPattern), without the PhD download list.
+const patternHtml = (OFFICIAL_PAGES['test-pattern']?.html ?? '')
+  .replace(/<p><strong>Note:<\/strong>[\s\S]*?<\/p>/, '')
+  .replace(/<br\/><h2 class="page-h2">[\s\S]*$/, '')
+  .replace(/<table/, '<div class="table-wrap"><table').replace(/<\/table>/, '</table></div>');
+const ugWeights = MERIT_PROGRAMS.filter((p) => p.level.startsWith('Under'));
+
+const faq = [
+  { q: 'Which entry tests does FAST accept for BS admission?',
+    a: 'For undergraduate (BS and BBA) programs you choose one of three options: the NU Admission Test conducted by FAST-NUCES, the SAT, or the NTS NAT test (NAT-IE for engineering; NAT-IE or NAT-ICS for computing). NTS tests held for specific universities are not accepted.' },
+  { q: 'Is there negative marking in the FAST entry test?',
+    a: 'Yes. The NU Admission Test has negative marking, and calculators are not allowed.' },
+  { q: 'What is the FAST entry test pattern for BS Computer Science and Engineering?',
+    a: 'For BS computing and engineering programs the test is 50% advanced mathematics, 20% basic mathematics, 20% analytical skills and IQ, and 10% English.' },
+  { q: 'How much does the entry test count towards merit?',
+    a: `It depends on the program: ${ugWeights.map((p) => `${p.parts.find((x) => x.kind === 'test')?.weight}% for ${p.title}`).join(', ')}. The rest comes from your FSc (HSSC) and Matric (SSC) marks.` },
+  { q: 'When is the FAST entry test?',
+    a: 'For the Spring 2027 intake (MS and PhD programs only) the NU Admission Test is on Saturday 9 January 2027, tentatively. Undergraduate admissions are held for the Fall semester; their dates appear on the admission schedule when FAST announces them.' },
+  { q: 'How do I see my entry test result?',
+    a: 'Results are posted on the FAST online admission portal, and you may also get an SMS or email.' },
+];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<InnerLayout
+  title="FAST Entry Test 2026-27: Pattern, Syllabus, Weightage & Test Date"
+  description="FAST NUCES entry test (NU Admission Test) guide: test pattern and syllabus by program, negative marking, SAT and NTS options, merit weightage and the next test date."
+  heading="FAST Entry Test (NU Admission Test)"
+  crumb="Entry Test"
+  section="Admissions"
+  sectionHref="/admissions/how-to-apply/"
+  jsonLd={[faqLd]}
+  source="official"
+>
+  <p class="lead-text">
+    The FAST entry test, officially the <strong>NU Admission Test</strong>, is the admission test conducted by
+    FAST-NUCES for all its campuses, including Peshawar. Here is the test pattern for every program, what it
+    counts for in your merit, and the dates to plan around.
+  </p>
+
+  <div class="facts">
+    <div class="fact"><Icon name="note" size={22} /><p><strong>3 test options</strong> for BS: NU Admission Test, SAT or NTS NAT</p></div>
+    <div class="fact warn"><Icon name="info" size={22} /><p><strong>Negative marking</strong>, and no calculators allowed</p></div>
+    <div class="fact"><Icon name="sparkles" size={22} /><p><strong>33–50% of merit</strong> for BS, depending on the program</p></div>
+    <div class="fact"><Icon name="calendar" size={22} /><p><strong>9 Jan 2027</strong> (tentative): next test, MS &amp; PhD intake</p></div>
+  </div>
+
+  <section>
+    <h2 class="page-h2">FAST entry test pattern and syllabus</h2>
+    <p>
+      The share of each section depends on the program you apply for. BS Computer Science, Software Engineering,
+      Artificial Intelligence, Data Science, Cyber Security and the engineering programs use the
+      <strong>BS (CS/Engg.)</strong> column: half the paper is advanced mathematics.
+    </p>
+    <div class="prose-page" set:html={patternHtml} />
+  </section>
+
+  <section>
+    <h2 class="page-h2">How the entry test counts towards merit</h2>
+    <p>Your merit (aggregate) combines your test score with your academic record. The official weights for BS programs:</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">Program group</th>{['Entry test', 'FSc (HSSC)', 'Matric (SSC)'].map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>
+          {ugWeights.map((p) => (
+            <tr>
+              <td>{p.title}</td>
+              {(['test', 'hssc', 'ssc'] as const).map((k) => <td>{p.parts.find((x) => x.kind === k)?.weight ?? '–'}%</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p><a href="/admissions/merit-calculator/" class="btn btn-theme">Calculate your FAST merit <Icon name="arrow-right" size={14} /></a></p>
+  </section>
+
+  <section>
+    <h2 class="page-h2">Entry test dates</h2>
+    <p>
+      For the <strong>Spring 2027</strong> intake, admission is open for MS and PhD programs only: apply by
+      <strong>2 January 2027</strong>, sit the NU Admission Test on <strong>Saturday 9 January 2027</strong>, and the merit
+      list follows on 11 January (all tentative). Undergraduate (BS) admissions are held once a year for the Fall
+      semester. See the full <a href="/admissions/schedule/">admission schedule</a>.
+    </p>
+  </section>
+
+  <section>
+    <h2 class="page-h2">FAST entry test FAQs</h2>
+    <div class="faq-list">
+      {faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <p class="more-faq">More answers in the <a href="/admissions/faq/">admission FAQs</a>, or ask Mahir in the chat.</p>
+  </section>
+</InnerLayout>
+
+<style>
+  section { margin-top: 34px; }
+  section > p { font-size: 14.5px; line-height: 1.8; }
+  section > p a:not(.btn), .more-faq a { color: var(--theme-ink); text-decoration: underline; text-underline-offset: 2px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .fact { display: flex; gap: 10px; align-items: flex-start; padding: 14px; background: #f4f9fc; border-left: 3px solid var(--theme); }
+  .fact.warn { background: #fff8ec; border-color: #d48806; }
+  .fact :global(svg) { flex: none; color: var(--theme-ink); }
+  .fact.warn :global(svg) { color: #ad6800; }
+  .fact p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #444; }
+  .fact strong { display: block; color: #222; }
+  .more-faq { margin-top: 14px; font-size: 14px; }
+</style>

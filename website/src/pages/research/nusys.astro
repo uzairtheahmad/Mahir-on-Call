@@ -1,0 +1,81 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import Icon from '../../components/Icon.astro';
+
+const areas = [
+  { t: 'Wireless Sensor Networks', d: 'Device development, MAC, routing and localisation protocols and their implementation.', i: 'globe' },
+  { t: 'Signal Processing', d: 'Acoustics, speech processing, Fourier analysis and digital signal algorithms.', i: 'mic' },
+  { t: 'Smart Grids', d: 'Reliable, automated delivery systems for next-generation power distribution.', i: 'sparkles' },
+  { t: 'High Performance Computing', d: 'Grid, cloud and GPU computing, and big-data analytics at scale.', i: 'monitor' },
+  { t: 'Computational Electromagnetics', d: 'Micromagnetics simulation tools and electromagnetic modelling.', i: 'shield' },
+  { t: 'Quantum Computing', d: 'Quantum algorithms, protocols and noise resilience.', i: 'code' },
+];
+const courses = [
+  'Networks and Graph Theory', 'Selected Topics in Networking', 'Advanced Digital Signal Processing', 'Digital Signal Processing',
+  'Parallel and Distributed Computing', 'Feedback Control Systems', 'Research Methodologies',
+];
+const partners = ['University of Oxford', 'Politecnico di Torino', 'Waseda University', 'North China Electric Power University'];
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'ResearchOrganization',
+  name: 'NUSyS Lab (National University Systems and Simulation Group)',
+  parentOrganization: { '@type': 'CollegeOrUniversity', name: 'FAST-NUCES Peshawar Campus' },
+  knowsAbout: areas.map((a) => a.t),
+};
+---
+<InnerLayout
+  title="NUSyS Lab: Systems & Simulation Research Group | FAST-NUCES Peshawar"
+  description="NUSyS Lab at FAST-NUCES Peshawar researches wireless sensor networks, signal processing, smart grids, high performance computing, computational electromagnetics and quantum computing."
+  heading="NUSyS Lab"
+  crumb="NUSyS"
+  section="Research"
+  sectionHref="/research/cocl/"
+  officialPath="nusys/"
+  jsonLd={[org]}
+  source="official"
+>
+  <p class="lead-text">
+    The <strong>National University Systems and Simulation Group (NUSyS Lab)</strong> is a research group at the
+    FAST-NUCES Peshawar campus. It brings computer science, electrical engineering and applied mathematics
+    together to work on real-world problems, from sensor networks and smart grids to quantum computing.
+  </p>
+
+  <h2 class="page-h2 first">Research areas</h2>
+  <ul class="areas">
+    {areas.map((a) => (
+      <li><Icon name={a.i} size={26} stroke={1.5} /><h3>{a.t}</h3><p>{a.d}</p></li>
+    ))}
+  </ul>
+
+  <div class="cols">
+    <section>
+      <h2 class="page-h2">Courses taught by the group</h2>
+      <ul class="list">{courses.map((c) => <li>{c}</li>)}</ul>
+    </section>
+    <section>
+      <h2 class="page-h2">Collaborating institutions</h2>
+      <ul class="list">{partners.map((p) => <li>{p}</li>)}</ul>
+    </section>
+  </div>
+
+  <div class="cta">
+    <p>Interested in research at FAST Peshawar as a student or partner? Start with the MS and PhD programs.</p>
+    <a href="/admissions/programs/ms-computer-science/" class="btn btn-theme">MS Computer Science <Icon name="arrow-right" size={14} /></a>
+    <a href="/admissions/programs/phd-computer-science/" class="btn btn-outline">PhD Computer Science</a>
+  </div>
+</InnerLayout>
+
+<style>
+  .areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .areas li { padding: 20px; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--theme); transition: box-shadow .2s, transform .2s; }
+  .areas li:hover { box-shadow: 0 6px 18px rgba(18, 31, 39, .08); transform: translateY(-2px); }
+  .areas :global(svg) { color: var(--theme-ink); }
+  .areas h3 { margin: 10px 0 6px; font-size: 16px; font-weight: 600; color: #222; }
+  .areas p { margin: 0; font-size: 13.5px; line-height: 1.7; color: #555; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; }
+  .areas { margin-top: 0; }
+  .list { margin: 0; padding-left: 1.2em; font-size: 14.5px; line-height: 1.9; color: #444; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 34px; padding: 20px; background: #f4f9fc; border-left: 3px solid var(--theme); }
+  .cta p { flex: 1 1 100%; margin: 0; font-size: 14.5px; color: #333; }
+  @media (max-width: 767px) { .cols { grid-template-columns: 1fr; gap: 0; } }
+</style>

@@ -14,23 +14,23 @@ const fmt = (iso: string) =>
     <Carousel label="Latest news from campus" perView={[1, 2, 3, 3]} gap={15} nav="top">
       {NEWS.map((n) => (
         <article class="post">
-          <a href={n.href} class="thumb" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <a href={n.href} class="thumb" tabindex="-1" aria-hidden="true">
             {n.image
               ? <Image src={n.image} alt="" widths={[370, 740]} sizes="(min-width: 992px) 370px, (min-width: 576px) 50vw, 100vw" loading="lazy" />
               : <span class="placeholder"><Icon name="newspaper" size={48} stroke={1} /></span>}
           </a>
           <div class="body">
-            <h3><a href={n.href} target="_blank" rel="noopener">{n.title}</a></h3>
+            <h3><a href={n.href}>{n.title}</a></h3>
             <p>{n.excerpt}</p>
             <div class="meta">
-              <a href={n.href} class="btn btn-dark btn-sm" target="_blank" rel="noopener">Read more<span class="sr-only">: {n.title}</span></a>
+              <a href={n.href} class="btn btn-dark btn-sm">Read more<span class="sr-only">: {n.title}</span></a>
               <time datetime={n.date}>{fmt(n.date)}</time>
             </div>
           </div>
         </article>
       ))}
     </Carousel>
-    <SectionCta primary={{ label: 'All campus news', href: 'https://pwr.nu.edu.pk/news/' }} />
+    <SectionCta primary={{ label: 'All campus news', href: '/news/' }} />
   </div>
 </section>
 

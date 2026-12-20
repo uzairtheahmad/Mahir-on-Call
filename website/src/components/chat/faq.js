@@ -14,8 +14,8 @@ export const LANGUAGES = [
 export const DEFAULT_LANG = 'en'
 
 const L = {
-    eligibility: 'https://nu.edu.pk/Admissions/EligibilityCriteria',
-    scholarship: 'https://nu.edu.pk/Admissions/Scholarship',
+    eligibility: '/admissions/eligibility-criteria/',
+    scholarship: '/admissions/scholarships/',
     portal: 'https://admissions.nu.edu.pk',
     maps: 'https://maps.google.com/?q=FAST+NUCES+Peshawar+Campus',
     uzair: 'https://uzairahmad.dev',
