@@ -1,0 +1,139 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import Icon from '../../components/Icon.astro';
+
+const facts = [
+  { n: '130+', l: 'credit hours for a BS degree' },
+  { n: '4–6 yrs', l: 'minimum and maximum duration' },
+  { n: '2.00', l: 'minimum CGPA to graduate' },
+  { n: '80%', l: 'attendance needed to sit the final' },
+];
+const sections = [
+  { id: 'semesters', title: 'Semesters, credit hours and course load', items: [
+    'Teaching and exams are in English, except for language courses and Islamic Studies.',
+    'The academic year has two regular semesters: Fall (August/September to December/January) and Spring (January/February to May/June). Each has 15–16 weeks of teaching and 2 weeks of final exams.',
+    'One credit hour means one 50–60 minute class each week; one lab credit hour means 3 hours of lab work each week. A (3+1) course has 3 theory and 1 lab credit hours.',
+    'The normal load is 5 courses a semester, as set in the study plan. You can only register for a course once you have passed its prerequisites.',
+    'In the optional summer semester you can take at most 2 courses.',
+  ] },
+  { id: 'attendance', title: 'Attendance', items: [
+    'You are expected to attend every lecture and lab. The Head of Department can excuse up to 20% absence for genuine reasons such as illness.',
+    'Missing more than that bars you from the final exam, and you get an FA grade (fail due to shortage of attendance).',
+  ] },
+  { id: 'degree', title: 'Degree requirements', items: [
+    "A bachelor's degree takes at least 4 years (8 regular semesters) and at most 6 years, extendable by one year with approval.",
+    'Every BS program has at least 130 credit hours, and you need a CGPA of at least 2.00 to graduate.',
+  ] },
+  { id: 'assessment', title: 'Assessment, rechecking and missed exams', items: [
+    'Semester work (midterms, assignments, quizzes, projects) normally counts for 50% and the final exam for 50%.',
+    'All marked work, including final exam papers, is shown to students; final papers in a scheduled paper-viewing session.',
+    'To get a final exam rechecked, apply to the Examination Office within 7 days of the result with the rechecking fee. The fee is refunded if your marks go up.',
+    'A missed exam can be held late only for emergencies such as hospitalisation, a serious accident or a death in the family, with documentary evidence.',
+  ] },
+  { id: 'warning', title: 'Academic warning and closure of admission', items: [
+    'If your CGPA falls below 2.00 at the end of any semester (summer included), you get an academic warning.',
+    'Three warnings in a row close your admission. Getting your CGPA back to 2.00 or above resets the count to zero.',
+    'Under warning you must re-register for courses you failed (F), should repeat D, D+ and C- courses, and can take at most 5 courses. Your parents or guardian will be called in to meet the HoD.',
+    'Admission is also closed after the maximum duration, for unrestored suspended registration, on a disciplinary committee\'s recommendation, or if an awaited result does not meet the eligibility criteria.',
+  ] },
+  { id: 'registration', title: 'Registration, freezing, dropping and withdrawing', items: [
+    'Clear previous dues, register online and pay the semester fee by the due date.',
+    'Theory and its lab are registered and withdrawn together. Fail the theory and you repeat both; fail only the lab and you repeat the lab.',
+    'FYP-I is taken in the second-last semester and needs all earlier courses passed and a warning count of zero (the HoD can allow one missing course, the Director two).',
+    'You can freeze up to 2 semesters for a fee; the first two semesters cannot be frozen except in hardship cases.',
+    'Add or drop courses in the first two weeks with the HoD\'s approval. No dropping in the first semester or in summer.',
+    'You can withdraw until the last day of classes (with a parent\'s signature and HoD approval). Fees for withdrawn courses are not refunded, and students on financial support cannot withdraw.',
+  ] },
+  { id: 'repeating', title: 'Repeating courses', items: [
+    'You must repeat any course you fail when it is next offered, and you may repeat any course to improve your CGPA.',
+    'Only the latest attempt counts towards CGPA, even if the grade is lower.',
+    'If you repeat a course whose follow-on courses you already passed and then fail it, those follow-on grades also become F.',
+  ] },
+  { id: 'summer', title: 'Summer semester', items: [
+    'An optional 8–9 week semester with doubled contact hours. Only repeat courses, with a few exceptions such as HEC-required internships or electives needed to graduate.',
+    'Summer courses cannot be dropped and their fee is not refunded. No scholarships or fee concessions apply, and at least 10 students must register for a course to run.',
+  ] },
+  { id: 'transfers', title: 'Credit transfer, readmission and campus transfer', items: [
+    'Students from other universities must qualify on merit. At most 50% of the degree\'s credit hours can be exempted, only for relevant courses with a C or better taken in the last five years. Your old CGPA does not transfer.',
+    'Former students and those changing program take the admission test again and join as new students.',
+    'Moving to another FAST campus is allowed only on the death of a parent, a parent\'s posting to that city, or marriage (for female students), with both Directors\' consent and a seat available.',
+  ] },
+  { id: 'honours', title: 'Honours and awards', items: [
+    "Rector's List: SGPA 4.00 with at least 30 credit hours. Dean's List: SGPA 3.50–3.99. Both need the regular course load.",
+    'Gold, silver and bronze medals go to the top three graduates of each program at each campus (minimum CGPA 3.00).',
+    'Degrees are marked Summa cum laude (CGPA 3.90+), Magna cum laude (3.75–3.89) or Cum laude (3.60–3.74).',
+    'Each semester the top three students in a BS or BBA department get a medal and certificate, if they passed their full load with an SGPA of 3.00 or more and no failed, repeated or withdrawn courses.',
+  ] },
+  { id: 'honesty', title: 'Academic honesty', items: [
+    'Cheating, plagiarism, impersonation, unauthorised aids, falsifying data or attendance, and buying or selling work are all violations.',
+    'Penalties range from a zero on the piece of work, to an F in the course, to F in all courses and suspension for a semester. Extreme cases, such as buying a question paper, lead to expulsion.',
+    'A student found guilty is disqualified from medals and scholarships.',
+  ] },
+];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    { q: 'What is the minimum attendance at FAST University?', a: 'Students are expected to attend all classes; the HoD can excuse up to 20% absence for genuine reasons. More than that means an FA grade and no final exam.' },
+    { q: 'How many warnings close admission at FAST-NUCES?', a: 'Three consecutive semesters with a CGPA below 2.00 close an undergraduate student\'s admission.' },
+    { q: 'What is the maximum duration of a BS degree at FAST?', a: 'Six years, extendable by one year with the approval of the statutory bodies. The minimum is four years.' },
+  ].map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<InnerLayout
+  title="FAST Academic Rules for Undergraduates: Attendance, Warning, Repeat & Summer"
+  description="FAST-NUCES undergraduate academic rules in plain English: attendance (80%), academic warning and probation, repeating courses, summer semester, freezing, withdrawal, rechecking, Dean's List and honours."
+  heading="Undergraduate Academic Rules"
+  crumb="Academic Rules"
+  section="Student"
+  sectionHref="/student/hostel/"
+  jsonLd={[ld]}
+>
+  <p class="lead-text">
+    The key points of FAST-NUCES's <em>Academic Rules and Regulations for Undergraduate Programs</em> (revised
+    August 2023), summarised by topic. Grade points and the GPA formula are on the
+    <a href="/student/grading/">grading page</a>, which also has a GPA calculator.
+  </p>
+
+  <div class="facts">
+    {facts.map((f) => <div><p class="n">{f.n}</p><p class="l">{f.l}</p></div>)}
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <p class="toc-h">On this page</p>
+    <ol>{sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ol>
+  </nav>
+
+  {sections.map((s) => (
+    <section id={s.id}>
+      <h2 class="page-h2">{s.title}</h2>
+      <ul class="rules">{s.items.map((i) => <li><Icon name="check" size={14} stroke={2.6} /><span>{i}</span></li>)}</ul>
+    </section>
+  ))}
+
+  <p class="note">
+    <Icon name="info" size={14} />
+    <span>This is a summary for convenience. The University's official rules document applies in every case; for
+    questions, contact the Academic Office at the campus (<a href="/contact/">contact details</a>).</span>
+  </p>
+</InnerLayout>
+
+<style>
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 26px; }
+  .facts > div { padding: 18px 12px; background: var(--navy); color: #fff; text-align: center; border-bottom: 3px solid var(--theme); }
+  .n { margin: 0; font: 700 28px/1.1 var(--font-display); }
+  .l { margin: 4px 0 0; font-size: 12.5px; color: #c3d0d8; }
+  .toc { margin-bottom: 10px; padding: 16px 20px; background: #f7f9fb; border: 1px solid var(--line); }
+  .toc-h { margin: 0 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #555; }
+  .toc ol { columns: 2 240px; margin: 0; padding-left: 1.3em; font-size: 14px; }
+  .toc li { margin-bottom: 4px; }
+  .toc a { color: var(--theme-ink); text-decoration: underline; text-underline-offset: 2px; }
+  section { margin-top: 30px; scroll-margin-top: 140px; }
+  .rules { margin: 0; padding: 0; list-style: none; }
+  .rules li { display: flex; gap: 10px; padding: 8px 0; font-size: 14.5px; line-height: 1.75; color: #444; border-bottom: 1px dashed #e6e6e6; }
+  .rules li:last-child { border-bottom: 0; }
+  .rules :global(svg) { flex: none; margin-top: 6px; color: var(--theme-ink); }
+  .note { display: flex; gap: 8px; margin-top: 30px; padding: 12px 16px; font-size: 13px; color: #555; background: #f4f9fc; border-left: 3px solid var(--theme); }
+  .note :global(svg) { flex: none; margin-top: 3px; color: var(--theme-ink); }
+  .note a { color: var(--theme-ink); text-decoration: underline; }
+</style>

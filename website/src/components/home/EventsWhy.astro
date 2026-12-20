@@ -15,17 +15,17 @@ const fmt = (iso: string) =>
       <ul class="events">
         {EVENTS.map((e) => (
           <li>
-            <a href={e.href} class="cal" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+            <a href={e.href} class="cal" tabindex="-1" aria-hidden="true">
               <img src="/images/flat-color-icons-svg/calendar.svg" alt="" width="96" height="96" loading="lazy" />
             </a>
             <div>
-              <h3><a href={e.href} target="_blank" rel="noopener">{e.title}</a></h3>
+              <h3><a href={e.href}>{e.title}</a></h3>
               <p class="meta">
                 <span><Icon name="calendar" size={12} /> <time datetime={e.date}>{fmt(e.date)}</time></span>
                 <span><Icon name="map-pin" size={12} /> {e.venue}</span>
               </p>
               <p class="excerpt">{e.text}</p>
-              <a href={e.href} class="more" target="_blank" rel="noopener">Read More<span class="sr-only">: {e.title}</span> <Icon name="arrow-right" size={13} /></a>
+              <a href={e.href} class="more">Read More<span class="sr-only">: {e.title}</span> <Icon name="arrow-right" size={13} /></a>
             </div>
           </li>
         ))}

@@ -1,0 +1,167 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { OFFICIAL_PAGES } from '../../data/official';
+
+// Grade points for BBA & BS programs (official grading policy).
+const GRADES: [string, number][] = [
+  ['A+', 4], ['A', 4], ['A-', 3.67], ['B+', 3.33], ['B', 3], ['B-', 2.67], ['C+', 2.33], ['C', 2], ['C-', 1.67], ['D+', 1.33], ['D', 1], ['F', 0],
+];
+const policy = (OFFICIAL_PAGES.grading?.html ?? '')
+  .replace(/<table/g, '<div class="table-wrap"><table').replace(/<\/table>/g, '</table></div>')
+  .replace(/<p><strong>(Letter grades for [^<]+)<\/strong><\/p>/g, '<h3>$1</h3>');
+
+const faq = [
+  { q: 'How is GPA calculated at FAST University?',
+    a: 'SGPA is the credit-weighted average of the grade points you earn in a semester: multiply each course\'s grade points by its credit hours, add them up, and divide by the total credit hours. CGPA does the same over every course you have taken.' },
+  { q: 'What are the grade points at FAST-NUCES?',
+    a: 'A+ and A are 4.00, A- 3.67, B+ 3.33, B 3.00, B- 2.67, C+ 2.33, C 2.00, C- 1.67, D+ 1.33, D 1.00 and F 0.00 for BS and BBA programs.' },
+  { q: 'What is the minimum CGPA at FAST?',
+    a: 'To avoid an academic warning you need a CGPA of at least 2.0 in BS and BBA, 2.5 in MS and MBA, and 3.0 in PhD. Three warnings in a row close your admission.' },
+  { q: 'How do repeated courses affect CGPA?',
+    a: 'Only the most recent attempt counts towards CGPA, even if its grade is lower than the earlier one.' },
+];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'FAST GPA & CGPA Calculator', applicationCategory: 'EducationalApplication', operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' }, description: 'Calculate your FAST-NUCES SGPA and CGPA with the official grade points.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<InnerLayout
+  title="FAST GPA & CGPA Calculator + Grading Policy | FAST-NUCES"
+  description="Calculate your FAST University SGPA and CGPA with the official FAST-NUCES grade points (A+ 4.00 to F 0.00), and read the grading policy: letter grades, warnings, probation and repeating courses."
+  heading="FAST Grading Policy & GPA Calculator"
+  crumb="Grading Policy"
+  section="Student"
+  sectionHref="/student/hostel/"
+  jsonLd={ld}
+  source="official"
+>
+  <p class="lead-text">
+    Use the calculator to work out your semester GPA (SGPA) and cumulative GPA (CGPA) with FAST-NUCES grade
+    points, then read the full grading policy below. Everything is calculated in your browser.
+  </p>
+
+  <section class="calc" aria-labelledby="calc-h">
+    <h2 class="page-h2" id="calc-h"><Icon name="study" size={20} /> FAST GPA &amp; CGPA calculator</h2>
+    <div class="table-wrap">
+      <table class="courses">
+        <thead><tr><th scope="col">Course <span class="opt">(optional)</span></th><th scope="col">Credit hours</th><th scope="col">Grade</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <template id="row-tpl">
+      <tr>
+        <td><input type="text" aria-label="Course name" placeholder="e.g. Data Structures" /></td>
+        <td>
+          <select aria-label="Credit hours" data-role="cr">
+            {[1, 2, 3, 4].map((c) => <option value={c} selected={c === 3}>{c}</option>)}
+          </select>
+        </td>
+        <td>
+          <select aria-label="Grade" data-role="gp">
+            {GRADES.map(([g, p]) => <option value={p}>{g} ({p.toFixed(2)})</option>)}
+          </select>
+        </td>
+        <td><button type="button" class="remove" aria-label="Remove course"><Icon name="close" size={14} /></button></td>
+      </tr>
+    </template>
+    <button type="button" id="add" class="btn btn-outline btn-sm">+ Add course</button>
+
+    <div class="prev">
+      <p class="prev-h">Previous semesters <span class="opt">(for CGPA)</span></p>
+      <div class="pair">
+        <label>Current CGPA <input id="prev-cgpa" type="number" min="0" max="4" step="0.01" inputmode="decimal" placeholder="e.g. 3.20" /></label>
+        <label>Credit hours completed <input id="prev-cr" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 51" /></label>
+      </div>
+    </div>
+
+    <div class="out" aria-live="polite">
+      <div><p class="k">Semester GPA</p><p class="v" id="sgpa">–</p></div>
+      <div><p class="k">CGPA</p><p class="v" id="cgpa">–</p></div>
+      <div><p class="k">Credit hours</p><p class="v" id="crs">0</p></div>
+    </div>
+    <p class="status" id="status"></p>
+  </section>
+
+  <section class="policy">
+    <h2 class="page-h2">FAST-NUCES grading policy</h2>
+    <div class="prose-page" set:html={policy} />
+  </section>
+
+  <section>
+    <h2 class="page-h2">Grading FAQs</h2>
+    <div class="faq-list">
+      {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+    <p class="more">See also the <a href="/student/deans-list/">Dean's List</a> (SGPA 3.50 or more) and the <a href="/student/academic-calendar/">academic calendar</a>.</p>
+  </section>
+</InnerLayout>
+
+<script>
+  const rows = document.getElementById('rows')!;
+  const tpl = document.getElementById('row-tpl') as HTMLTemplateElement;
+  const $ = (id: string) => document.getElementById(id)!;
+  const addRow = () => {
+    rows.append(tpl.content.cloneNode(true));
+    update();
+  };
+  function update() {
+    let pts = 0, cr = 0;
+    rows.querySelectorAll('tr').forEach((tr) => {
+      const c = Number(tr.querySelector<HTMLSelectElement>('[data-role="cr"]')!.value);
+      const g = Number(tr.querySelector<HTMLSelectElement>('[data-role="gp"]')!.value);
+      pts += c * g; cr += c;
+    });
+    const sgpa = cr ? pts / cr : NaN;
+    const pc = Number(($('prev-cgpa') as HTMLInputElement).value), pcr = Number(($('prev-cr') as HTMLInputElement).value);
+    const havePrev = pc > 0 && pc <= 4 && pcr > 0;
+    const cgpa = havePrev ? (pc * pcr + pts) / (pcr + cr) : sgpa;
+    $('sgpa').textContent = cr ? sgpa.toFixed(2) : '–';
+    $('cgpa').textContent = cr ? cgpa.toFixed(2) : '–';
+    $('crs').textContent = String(cr + (havePrev ? pcr : 0));
+    $('status').textContent = !cr ? '' : sgpa >= 3.5 ? "SGPA 3.50 or more: Dean's List range (with a regular course load)." : cgpa < 2 ? 'Below 2.00 CGPA: a BS student would get an academic warning.' : '';
+  }
+  rows.addEventListener('change', update);
+  rows.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('.remove');
+    if (b) { b.closest('tr')!.remove(); update(); }
+  });
+  $('add').addEventListener('click', addRow);
+  ['prev-cgpa', 'prev-cr'].forEach((id) => $(id).addEventListener('input', update));
+  for (let i = 0; i < 5; i++) rows.append(tpl.content.cloneNode(true));
+  update();
+</script>
+
+<style>
+  section { margin-top: 34px; }
+  section:first-of-type { margin-top: 0; }
+  .calc { padding: 22px; background: #f7f9fb; border: 1px solid var(--line); border-top: 3px solid var(--theme); }
+  .courses { width: 100%; border-collapse: collapse; min-width: 440px; }
+  .courses th { text-align: left; padding: 8px; font-size: 13px; color: #333; }
+  .courses td { padding: 4px 8px 4px 0; }
+  .opt { font-weight: 400; color: #666; }
+  input, select { width: 100%; min-height: 42px; padding: 6px 10px; font: inherit; font-size: 14px; background: #fff; border: 1px solid #c8d0d6; color: #222; }
+  input:focus, select:focus { outline: 2px solid var(--theme-ink); outline-offset: 1px; }
+  .remove { display: grid; place-items: center; width: 40px; height: 40px; background: #fff; border: 1px solid #c8d0d6; color: #666; cursor: pointer; }
+  .remove:hover { color: #c0392b; border-color: #c0392b; }
+  #add { margin-top: 10px; }
+  .prev { margin-top: 18px; }
+  .prev-h { margin: 0 0 8px; font-weight: 700; color: #222; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pair label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; color: #333; }
+  .out { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 20px; background: var(--navy); color: #fff; text-align: center; }
+  .out > div { padding: 16px 8px; }
+  .out > div + div { border-left: 1px solid rgba(255, 255, 255, .12); }
+  .k { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #c3d0d8; }
+  .v { margin: 4px 0 0; font: 700 32px/1.1 var(--font-display); }
+  .status { min-height: 1em; margin: 10px 0 0; font-size: 13px; color: #1d4f66; font-weight: 600; }
+  .policy :global(h3) { margin: 20px 0 8px; font-size: 16px; }
+  .more { margin-top: 14px; font-size: 14px; }
+  .more a { color: var(--theme-ink); text-decoration: underline; }
+  @media (max-width: 575px) {
+    .calc { padding: 14px; }
+    .pair { grid-template-columns: 1fr; }
+    .v { font-size: 26px; }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+import InnerLayout from '../layouts/InnerLayout.astro';
+import PeopleGrid from '../components/PeopleGrid.astro';
+import { STAFF } from '../data/official';
+const total = STAFF.reduce((n, g) => n + g.people.length, 0);
+---
+<InnerLayout
+  title="FAST Peshawar Campus Staff Directory: Offices, Emails & Extensions"
+  description={`Staff directory of FAST-NUCES Peshawar: ${total} staff across admin, IT, academics, accounts, library, student services and more, with emails and phone extensions.`}
+  heading="Campus Staff"
+  section="About"
+  sectionHref="/about-campus/"
+  officialPath="staff"
+  source="official"
+>
+  <p class="lead-text">
+    Need help with fees, transcripts, IT accounts or admissions? Find the right office at the FAST-NUCES Peshawar
+    campus below. The main number is <a href="tel:+9291111128128">+92 (0)91 111 128 128</a>; add the extension
+    shown for each person.
+  </p>
+  <PeopleGrid groups={STAFF} />
+</InnerLayout>

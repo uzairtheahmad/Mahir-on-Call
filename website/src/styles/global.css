@@ -118,6 +118,8 @@ img { max-width: 100%; height: auto; }
 .btn-theme { background: var(--navy); color: #fff; border-left: 3px solid var(--theme); text-transform: uppercase; padding: 9px 20px; }
 .btn-theme:hover { background: var(--theme); }
 .btn-sm { padding: 5px 16px; font-size: 12px; }
+.btn-outline { background: transparent; color: var(--navy); border: 1px solid var(--navy); text-transform: uppercase; padding: 9px 20px; }
+.btn-outline:hover { background: var(--navy); color: #fff; }
 
 /* Rich text from the mirrored inner pages */
 .prose-page { color: var(--text); font-size: 14.5px; line-height: 1.8; overflow-wrap: anywhere; }
@@ -144,6 +146,7 @@ img { max-width: 100%; height: auto; }
 .prose-page table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 520px; }
 .prose-page th, .prose-page td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
 .prose-page thead th, .prose-page tr:first-child th { background: var(--navy); color: #fff; font-weight: 600; }
+.prose-page thead th :is(strong, b), .prose-page tr:first-child th :is(strong, b) { color: inherit; }
 .prose-page tbody tr:nth-child(even) { background: #fafafa; }
 .prose-page td.tick { position: relative; text-align: center; vertical-align: middle; color: var(--theme); }
 .prose-page td.tick svg { display: inline-block; }
@@ -222,3 +225,22 @@ img { max-width: 100%; height: auto; }
 }
 .copy-btn.done .tip { opacity: 1; transform: translate(-50%, 0); }
 @media (hover: none) { .copy-btn { width: 36px; height: 36px; } }
+
+/* Intro paragraph at the top of inner pages. */
+.lead-text { margin: 0 0 26px; font-size: 15px; line-height: 1.8; color: #555; }
+.lead-text a { color: var(--theme-ink); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Building blocks shared by the inner pages (tools, FAQs, data tables). */
+.page-h2 { position: relative; display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding-bottom: 10px; font-size: 22px; font-weight: 600; color: #333; }
+.page-h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 50px; height: 2px; background: var(--theme); }
+.page-h2 svg { color: var(--theme-ink); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data-table thead th { text-align: left; padding: 9px 12px; background: var(--navy); color: #fff; font-weight: 600; }
+.data-table tbody th { text-align: left; padding: 8px 12px; font-weight: 600; color: #333; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid #eee; color: #444; vertical-align: top; }
+.faq-list details { background: #fff; border: 1px solid var(--line); scroll-margin-top: 140px; }
+.faq-list details + details { margin-top: 8px; }
+.faq-list details[open] { border-left: 3px solid var(--theme); }
+.faq-list summary { cursor: pointer; padding: 13px 16px; font-weight: 600; color: #333; }
+.faq-list summary:hover { color: var(--theme-ink); }
+.faq-list details > p { margin: 0; padding: 0 16px 14px; font-size: 14px; line-height: 1.75; color: #555; }

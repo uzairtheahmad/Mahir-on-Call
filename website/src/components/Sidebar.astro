@@ -6,7 +6,11 @@ interface Props { section: string }
 const { section } = Astro.props;
 const group = NAV.find((n) => n.label === section);
 const path = Astro.url.pathname;
-const links = (group?.children ?? []).flatMap((c) => (c.children && !c.href.startsWith('/') ? c.children.map((g) => ({ ...g, label: `${c.label}: ${g.label}` })) : [c]));
+// Nested menus (Capacity Building, each department) are listed as "Parent: Child", without repeats.
+const seen = new Set<string>();
+const links = (group?.children ?? [])
+  .flatMap((c) => [c, ...(c.children ?? []).map((g) => ({ ...g, label: `${c.label}: ${g.label}` }))])
+  .filter((l) => !seen.has(l.href) && seen.add(l.href));
 ---
 <aside class="sidebar" aria-label={`${section} pages`}>
   {links.length > 0 && (

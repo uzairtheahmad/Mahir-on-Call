@@ -1,0 +1,209 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { MERIT_PROGRAMS } from '../../data/admissions';
+
+const LABEL = {
+  test: { name: 'Admission test', hint: 'Your score as a percentage (NU test, SAT, NTS or HAT).', marks: false },
+  hssc: { name: 'FSc / HSSC', hint: 'Intermediate or A-Level (IBCC equivalent). Use Part-I marks if your result is awaited.', marks: true },
+  ssc: { name: 'Matric / SSC', hint: 'Matric or O-Level (IBCC equivalent).', marks: true },
+  degree: { name: 'Bachelor degree', hint: 'Percentage of your 16-year degree. Use the percentage on your transcript.', marks: true },
+  interview: { name: 'Interview', hint: 'Interview score as a percentage, set by the department.', marks: false },
+} as const;
+const programs = MERIT_PROGRAMS.map((p) => ({ ...p, parts: p.parts.map((x) => ({ ...x, ...LABEL[x.kind] })) }));
+const bsComputing = programs.find((p) => /Computing/.test(p.title));
+
+const faq = [
+  { q: 'How is merit calculated at FAST University?',
+    a: 'For BS computing and business programs, merit is 50% admission test, 40% FSc (HSSC) and 10% Matric (SSC). For BS engineering programs it is 33% test, 50% FSc and 17% Matric. For MS programs it is 50% test and 50% bachelor degree.' },
+  { q: 'What is the merit cut-off at FAST Peshawar?',
+    a: 'FAST does not publish fixed cut-offs. The university sets them each year from the number of seats and applicants, so the closing merit changes by program, campus and year.' },
+  { q: 'Can I use my FSc Part-I marks?',
+    a: 'Yes. If your HSSC result is awaited you can apply with Part-I marks; your final admission depends on meeting the eligibility criteria once the result is out.' },
+];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'FAST Merit Calculator', applicationCategory: 'EducationalApplication', operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'PKR' }, description: 'Calculate your FAST-NUCES admission merit (aggregate) from test, FSc and Matric marks.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<InnerLayout
+  title="FAST Merit Calculator 2026: Calculate Your FAST-NUCES Aggregate"
+  description="Free FAST University merit calculator: enter your entry test, FSc (HSSC) and Matric (SSC) marks to get your FAST-NUCES aggregate for BS, MS and PhD programs, using the official weightage."
+  heading="FAST Merit Calculator"
+  crumb="Merit Calculator"
+  section="Admissions"
+  sectionHref="/admissions/how-to-apply/"
+  jsonLd={ld}
+>
+  <p class="lead-text">
+    Work out your FAST-NUCES admission aggregate in seconds. Pick your program, enter your marks, and the
+    calculator applies the official FAST weightage from the <a href="/admissions/eligibility-criteria/">eligibility criteria</a>.
+    Nothing you type leaves your browser.
+  </p>
+
+  <form class="calc" id="merit" novalidate>
+    <div class="field">
+      <label for="program">Program</label>
+      <select id="program" name="program">
+        {programs.map((p) => (
+          <option value={p.slug} selected={p === bsComputing}>{p.title}</option>
+        ))}
+      </select>
+    </div>
+
+    {programs.map((p) => (
+      <fieldset class="parts" data-program={p.slug} hidden={p !== bsComputing}>
+        <legend class="sr-only">Marks for {p.title}</legend>
+        {p.parts.map((x, i) => {
+          const id = `${p.slug}-${i}`;
+          return (
+            <div class="part" data-weight={x.weight} data-marks={String(x.marks)}>
+              <div class="part-head">
+                <span class="part-name">{x.name}</span>
+                <span class="badge">{x.weight}% weight</span>
+              </div>
+              {x.marks ? (
+                <div class="pair">
+                  <div class="field">
+                    <label for={`${id}-o`}>Marks obtained</label>
+                    <input id={`${id}-o`} type="number" inputmode="decimal" min="0" step="any" data-role="obtained" />
+                  </div>
+                  <span class="of" aria-hidden="true">/</span>
+                  <div class="field">
+                    <label for={`${id}-t`}>Total marks</label>
+                    <input id={`${id}-t`} type="number" inputmode="decimal" min="1" step="any" data-role="total" value={x.kind === 'ssc' || x.kind === 'hssc' ? '1100' : ''} />
+                  </div>
+                </div>
+              ) : (
+                <div class="field">
+                  <label for={`${id}-p`}>Score (%)</label>
+                  <input id={`${id}-p`} type="number" inputmode="decimal" min="0" max="100" step="any" data-role="percent" />
+                </div>
+              )}
+              <p class="hint">{x.hint}</p>
+            </div>
+          );
+        })}
+      </fieldset>
+    ))}
+
+    <div class="result" aria-live="polite">
+      <p class="label">Your FAST aggregate</p>
+      <p class="score" id="score">–</p>
+      <div class="meter" aria-hidden="true"><span id="bar"></span></div>
+      <p class="breakdown" id="breakdown">Enter your marks to see your aggregate.</p>
+    </div>
+  </form>
+
+  <p class="caveat">
+    <Icon name="info" size={14} />
+    <span>This is an estimate. FAST sets the closing merit each year from seats and applicants, and only the merit
+    list on the admission portal is final.</span>
+  </p>
+
+  <section>
+    <h2 class="page-h2">FAST merit formula</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">Program</th><th scope="col">Merit formula</th></tr></thead>
+        <tbody>
+          {programs.map((p) => (
+            <tr><td>{p.title}</td><td>{p.parts.map((x) => `${x.weight}% ${x.name}`).join(' + ')}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Example for BS Computer Science: with 60% in the entry test, 900/1100 in FSc and 1000/1100 in Matric your
+      aggregate is 0.5 × 60 + 0.4 × 81.82 + 0.1 × 90.91 = <strong>71.82%</strong>.
+    </p>
+  </section>
+
+  <section>
+    <h2 class="page-h2">Merit calculator FAQs</h2>
+    <div class="faq-list">
+      {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+  </section>
+
+  <div class="next">
+    <a href="/admissions/entry-test/" class="btn btn-theme">Prepare for the entry test <Icon name="arrow-right" size={14} /></a>
+    <a href="/admissions/how-to-apply/" class="btn btn-outline">How to apply</a>
+  </div>
+</InnerLayout>
+
+<script>
+  const form = document.getElementById('merit') as HTMLFormElement;
+  const select = form.querySelector<HTMLSelectElement>('#program')!;
+  const score = document.getElementById('score')!;
+  const bar = document.getElementById('bar')!;
+  const breakdown = document.getElementById('breakdown')!;
+  const num = (el: HTMLInputElement | null) => (el && el.value !== '' ? Number(el.value) : NaN);
+
+  function update() {
+    const set = form.querySelector<HTMLFieldSetElement>(`fieldset[data-program="${select.value}"]`)!;
+    form.querySelectorAll('fieldset').forEach((f) => (f.hidden = f !== set));
+    let total = 0, complete = true;
+    const lines: string[] = [];
+    set.querySelectorAll<HTMLElement>('.part').forEach((part) => {
+      const w = Number(part.dataset.weight);
+      const name = part.querySelector('.part-name')!.textContent;
+      let pct = NaN;
+      if (part.dataset.marks === 'true') {
+        const o = num(part.querySelector('[data-role="obtained"]')), t = num(part.querySelector('[data-role="total"]'));
+        if (o >= 0 && t > 0 && o <= t) pct = (o / t) * 100;
+      } else {
+        const p = num(part.querySelector('[data-role="percent"]'));
+        if (p >= 0 && p <= 100) pct = p;
+      }
+      part.classList.toggle('bad', Number.isNaN(pct) && part.querySelector<HTMLInputElement>('input[data-role="obtained"], input[data-role="percent"]')!.value !== '');
+      if (Number.isNaN(pct)) { complete = false; return; }
+      total += (pct * w) / 100;
+      lines.push(`${name}: ${pct.toFixed(2)}% × ${w}% = ${((pct * w) / 100).toFixed(2)}`);
+    });
+    score.textContent = complete ? `${total.toFixed(2)}%` : '–';
+    bar.style.width = complete ? `${Math.min(total, 100)}%` : '0';
+    breakdown.textContent = complete ? lines.join(' · ') : 'Enter your marks to see your aggregate.';
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>
+
+<style>
+  .calc { padding: 24px; background: #f7f9fb; border: 1px solid var(--line); border-top: 3px solid var(--theme); }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  label { font-size: 13px; font-weight: 600; color: #333; }
+  select, input {
+    width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 15px; color: #222;
+    background: #fff; border: 1px solid #c8d0d6; border-radius: 0;
+  }
+  select:focus, input:focus { outline: 2px solid var(--theme-ink); outline-offset: 1px; border-color: var(--theme-ink); }
+  .parts { display: grid; gap: 16px; margin: 20px 0 0; padding: 0; border: 0; min-width: 0; }
+  .parts[hidden] { display: none; }
+  .part { padding: 16px; background: #fff; border: 1px solid var(--line); }
+  .part.bad input { border-color: #c0392b; }
+  .part-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .part-name { font-weight: 700; color: #222; }
+  .badge { padding: 3px 10px; font-size: 12px; font-weight: 600; background: #eef6fa; color: #1d4f66; border-radius: 999px; white-space: nowrap; }
+  .pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+  .of { padding-bottom: 10px; color: #888; font-size: 20px; }
+  .hint { margin: 8px 0 0; font-size: 12.5px; color: #666; }
+  .result { margin-top: 20px; padding: 20px; background: var(--navy); color: #fff; text-align: center; }
+  .result .label { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #c3d0d8; }
+  .score { margin: 4px 0 10px; font: 700 44px/1.1 var(--font-display); color: #fff; }
+  .meter { height: 8px; background: rgba(255, 255, 255, .15); border-radius: 4px; overflow: hidden; }
+  .meter span { display: block; width: 0; height: 100%; background: var(--theme); transition: width .3s; }
+  .breakdown { margin: 12px 0 0; font-size: 12.5px; color: #c3d0d8; }
+  .caveat { display: flex; gap: 8px; margin: 14px 0 0; font-size: 13px; color: #555; }
+  .caveat :global(svg) { flex: none; margin-top: 3px; color: var(--theme-ink); }
+  section { margin-top: 34px; }
+  section > p { font-size: 14.5px; line-height: 1.8; }
+  .next { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  @media (max-width: 575px) {
+    .calc { padding: 16px; }
+    .pair { grid-template-columns: 1fr 1fr; }
+    .of { display: none; }
+  }
+</style>

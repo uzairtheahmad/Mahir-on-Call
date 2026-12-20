@@ -1,0 +1,70 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { DEANS_LIST } from '../../data/official';
+
+const sems = DEANS_LIST.semesters;
+const programs = [...new Set(sems.flatMap((s) => Object.keys(s.counts)))].sort();
+const total = (s: (typeof sems)[number]) => Object.values(s.counts).reduce((a, b) => a + b, 0);
+const grand = sems.reduce((n, s) => n + total(s), 0);
+const latest = sems[0];
+---
+<InnerLayout
+  title="FAST Dean's List: Criteria (SGPA 3.5+) & Honour Roll | FAST Peshawar"
+  description={`How to make the Dean's List at FAST-NUCES Peshawar (SGPA 3.50 or more with a regular course load), and how many students made it each semester: ${grand} awards across ${sems.length} semesters.`}
+  heading="Dean's List"
+  section="Student"
+  sectionHref="/student/hostel/"
+  source="official"
+>
+  <div class="criteria">
+    <Icon name="sparkles" size={26} />
+    <div>
+      <h2 class="page-h2">Who makes the Dean's List?</h2>
+      <p>
+        Bachelor students who score an <strong>SGPA of 3.50 or more</strong> in a semester, while taking the regular
+        course load in their study plan, are placed on the Dean's List. Each receives a certificate from the
+        University. Check where you stand with the <a href="/student/grading/">GPA calculator</a>.
+      </p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div><p class="n">{grand.toLocaleString('en')}</p><p class="l">Dean's List awards</p></div>
+    <div><p class="n">{sems.length}</p><p class="l">semesters on record</p></div>
+    {latest && <div><p class="n">{total(latest)}</p><p class="l">students in {latest.semester}</p></div>}
+  </div>
+
+  <h2 class="page-h2">Students on the Dean's List by semester</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th scope="col">Semester</th>{programs.map((p) => <th scope="col">{p}</th>)}<th scope="col">Total</th></tr>
+      </thead>
+      <tbody>
+        {sems.map((s) => (
+          <tr>
+            <th scope="row">{s.semester}</th>
+            {programs.map((p) => <td>{s.counts[p] ?? '–'}</td>)}
+            <td class="t">{total(s)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">The official site lists every student by name; this page shows only the counts.</p>
+</InnerLayout>
+
+<style>
+  .criteria { display: flex; gap: 16px; padding: 22px; background: #f4f9fc; border-left: 3px solid var(--theme); }
+  .criteria > :global(svg) { flex: none; color: var(--theme-ink); }
+  .criteria h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; color: #222; }
+  .criteria p { margin: 0; font-size: 14.5px; line-height: 1.8; color: #444; }
+  .criteria a { color: var(--theme-ink); text-decoration: underline; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 22px 0 30px; }
+  .stats > div { padding: 18px; background: var(--navy); color: #fff; text-align: center; border-bottom: 3px solid var(--theme); }
+  .n { margin: 0; font: 700 34px/1.1 var(--font-display); }
+  .l { margin: 4px 0 0; font-size: 13px; color: #c3d0d8; }
+  .t { font-weight: 700; color: #222; }
+  .note { margin-top: 12px; font-size: 13px; color: #666; }
+</style>

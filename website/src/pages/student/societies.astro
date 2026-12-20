@@ -1,0 +1,50 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { SOCIETIES } from '../../data/official';
+const total = SOCIETIES.reduce((n, g) => n + g.items.length, 0);
+const ICON: Record<string, string> = { Kirdar: 'users', Sports: 'sparkles', Technology: 'code', Takhleeq: 'camera' };
+const iconFor = (g: string) => Object.entries(ICON).find(([k]) => g.includes(k))?.[1] ?? 'users';
+---
+<InnerLayout
+  title="FAST Peshawar Societies & Clubs: Tech, Sports, Arts & Community"
+  description={`${total} student societies at FAST-NUCES Peshawar in ${SOCIETIES.length} guilds: technology, sports, creative arts and character building, each with a faculty advisor.`}
+  heading="Student Societies & Clubs"
+  crumb="Societies"
+  section="Student"
+  sectionHref="/student/hostel/"
+  officialPath="societies/"
+  source="official"
+>
+  <p class="lead-text">
+    Life at FAST Peshawar is more than classes. Students run {total} societies across {SOCIETIES.length} guilds,
+    from coding and robotics to sports, debating, dramatics and community service. Each society has a faculty
+    advisor, and new members join at the start of every semester. See them in action in
+    <a href="/campus-in-pictures/">Campus in Pictures</a>.
+  </p>
+  {SOCIETIES.map((g) => (
+    <section class="guild">
+      <h2><Icon name={iconFor(g.guild)} size={20} />{g.guild.replace(';', ':')}</h2>
+      <ul class="cards">
+        {g.items.map((s) => (
+          <li class="card">
+            <p class="name">{s.name}</p>
+            {s.advisors && <p class="advisor"><span>Faculty advisor</span>{s.advisors}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</InnerLayout>
+
+<style>
+  .guild + .guild { margin-top: 34px; }
+  h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 20px; font-weight: 600; color: #333; }
+  h2 :global(svg) { color: var(--theme-ink); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .card { padding: 18px; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--theme); transition: box-shadow .2s, transform .2s; }
+  .card:hover { box-shadow: 0 6px 18px rgba(18, 31, 39, .08); transform: translateY(-2px); }
+  .name { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: #222; line-height: 1.35; }
+  .advisor { margin: 0; font-size: 13px; color: #555; }
+  .advisor span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #666; }
+</style>

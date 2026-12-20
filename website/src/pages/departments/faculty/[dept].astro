@@ -1,0 +1,39 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import PeopleGrid from '../../../components/PeopleGrid.astro';
+import { FACULTY, type PeopleGroup } from '../../../data/official';
+
+export function getStaticPaths() {
+  const DEPTS = {
+  'computer-science': { key: 'cs', name: 'Computing', full: 'Computer Science (Computing) Faculty', official: 'cs-faculty/',
+    blurb: 'Professors, associate professors, assistant professors and lecturers who teach BS Computer Science, Software Engineering, Artificial Intelligence and the MS and PhD computing programs.' },
+  'computer-engineering': { key: 'ce', name: 'Computer Engineering', full: 'Computer Engineering Faculty', official: 'ce-faculty',
+    blurb: 'Faculty of the BS Computer Engineering program.' },
+  'electrical-engineering': { key: 'ee', name: 'Electrical Engineering', full: 'Electrical Engineering Faculty', official: 'ee-faculty/',
+    blurb: 'Faculty of the Electrical Engineering department.' },
+  'sciences-humanities': { key: 'sh', name: 'Sciences & Humanities', full: 'Sciences & Humanities Faculty', official: 'sh-faculty/',
+    blurb: 'Faculty who teach mathematics, physics, English and the humanities courses taken by every program.' },
+  'hec-approved': { key: 'hec', name: 'HEC Approved', full: 'HEC Approved PhD Supervisors', official: 'hec-faculty/',
+    blurb: 'Faculty members approved by the Higher Education Commission (HEC) as PhD supervisors.' },
+  } as const;
+  return Object.entries(DEPTS).map(([dept, d]) => ({ params: { dept }, props: { d } }));
+}
+interface Props { d: { key: 'cs' | 'ce' | 'ee' | 'sh' | 'hec'; name: string; full: string; official: string; blurb: string } }
+const { d } = Astro.props;
+const groups: PeopleGroup[] = FACULTY[d.key];
+const count = groups.reduce((n, g) => n + g.people.length, 0);
+const doctors = groups.flatMap((g) => g.people).filter((p) => /^Dr\b/i.test(p.name)).length;
+---
+<InnerLayout
+  title={`${d.full} | FAST University Peshawar (FAST-NUCES)`}
+  description={`${d.full} at FAST-NUCES Peshawar: ${count} faculty members${doctors ? `, ${doctors} with PhDs` : ''}, with designations, emails and phone extensions.`}
+  heading={d.full}
+  crumb={`${d.name} Faculty`}
+  section="Departments"
+  sectionHref="/departments/computer-science/"
+  officialPath={d.official}
+  source="official"
+>
+  <p class="lead-text">{d.blurb} {count} members{doctors ? `, ${doctors} of them with a PhD` : ''}.</p>
+  <PeopleGrid groups={groups} />
+</InnerLayout>

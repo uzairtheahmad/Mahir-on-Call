@@ -22,9 +22,4 @@ const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noop
   .btn { min-height: 44px; padding-inline: 24px; font-size: 13px; }
   .btn :global(svg) { transition: transform .2s; }
   .btn:hover :global(svg) { transform: translateX(3px); }
-  .btn-outline {
-    border: 1px solid var(--navy); color: var(--navy); background: transparent;
-    text-transform: uppercase; padding-block: 9px;
-  }
-  .btn-outline:hover { background: var(--navy); color: #fff; }
 </style>

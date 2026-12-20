@@ -1,0 +1,74 @@
+---
+// Cards for faculty and staff: photo, name, role, email and phone.
+import Icon from './Icon.astro';
+import CopyButton from './ui/CopyButton.astro';
+import type { PeopleGroup } from '../data/official';
+
+interface Props { groups: PeopleGroup[]; headingLevel?: 2 | 3 }
+const { groups, headingLevel = 2 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const initials = (n: string) => n.replace(/^(Dr|Mr|Ms|Mrs|Engr|Prof)\.?\s+/i, '').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const tel = (p: string) => {
+  const m = p.match(/\+?92[\d\s()-]*?111[\s-]*128[\s-]*128/);
+  return m ? 'tel:+9291111128128' : null;
+};
+---
+{groups.map((g) => (
+  <section class="people-group">
+    {g.group && <H class="group-title">{g.group}</H>}
+    <ul class="people">
+      {g.people.map((p) => (
+        <li class="person">
+          {p.photo
+            ? <img src={p.photo} alt={`Photo of ${p.name.trim()}`} width="96" height="120" loading="lazy" decoding="async" />
+            : <span class="avatar" aria-hidden="true">{initials(p.name)}</span>}
+          <div class="info">
+            <p class="name">{p.name.trim()}</p>
+            {p.role && <p class="role">{p.role}</p>}
+            {p.extra.map((x) => <p class="extra">{x}</p>)}
+            {p.email && (
+              <p class="line">
+                <Icon name="mail" size={13} />
+                <a href={`mailto:${p.email}`}>{p.email}</a>
+                <CopyButton value={p.email} label={`email address ${p.email}`} />
+              </p>
+            )}
+            {p.phone && (
+              <p class="line">
+                <Icon name="phone" size={13} />
+                {tel(p.phone) ? <a href={tel(p.phone)}>{p.phone}</a> : <span>{p.phone}</span>}
+              </p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
+
+<style>
+  .people-group + .people-group { margin-top: 36px; }
+  .group-title {
+    position: relative; margin: 0 0 18px; padding-bottom: 10px;
+    font-size: 20px; font-weight: 600; color: #333;
+  }
+  .group-title::after { content: ''; position: absolute; left: 0; bottom: 0; width: 50px; height: 2px; background: var(--theme); }
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .person {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--theme);
+    transition: box-shadow .2s, transform .2s;
+  }
+  .person:hover { box-shadow: 0 6px 18px rgba(18, 31, 39, .08); transform: translateY(-2px); }
+  img, .avatar { flex: none; width: 72px; height: 90px; object-fit: cover; object-position: top; background: #eef2f5; }
+  .avatar { display: grid; place-items: center; font: 600 22px/1 var(--font-display); color: var(--theme-ink); }
+  .info { min-width: 0; }
+  .info p { margin: 0; }
+  .name { font-size: 15px; font-weight: 600; color: #222; line-height: 1.35; }
+  .role { font-size: 13px; color: var(--theme-ink); margin-top: 2px !important; }
+  .extra { font-size: 12px; color: #666; }
+  .line { display: flex; align-items: center; gap: 6px; margin-top: 6px !important; font-size: 12.5px; color: #555; overflow-wrap: anywhere; }
+  .line :global(svg) { flex: none; color: #888; }
+  .line a { color: #444; }
+  .line a:hover { color: var(--theme-ink); text-decoration: underline; }
+</style>

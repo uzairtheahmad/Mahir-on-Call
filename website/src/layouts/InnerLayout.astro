@@ -1,0 +1,77 @@
+---
+// Inner page shell: banner with breadcrumbs, content column, section sidebar and a
+// "synced from the official site" note. Used by the mirrored pages and the tools.
+import BaseLayout from './BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Icon from '../components/Icon.astro';
+import { SYNCED_ON } from '../data/pages';
+
+interface Crumb { name: string; href: string }
+interface Props {
+  /** Full <title>. */
+  title: string;
+  description: string;
+  /** Visible H1. */
+  heading: string;
+  /** Short label for the breadcrumb, defaults to the heading. */
+  crumb?: string;
+  section: string;
+  sectionHref: string;
+  /** Official page this content comes from, shown in the note under the page. */
+  source?: string;
+  /** Path on pwr.nu.edu.pk for rel=canonical, when the page mirrors one there. */
+  officialPath?: string;
+  jsonLd?: Record<string, unknown>[];
+  ogType?: 'website' | 'article';
+  /** Let the content use the full width (no sidebar). */
+  wide?: boolean;
+}
+const { title, description, heading, crumb = heading, section, sectionHref, source, officialPath, jsonLd = [], ogType, wide = false } = Astro.props;
+const path = Astro.url.pathname;
+const synced = new Date(SYNCED_ON).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<BaseLayout
+  title={title}
+  fullTitle
+  description={description}
+  officialPath={officialPath}
+  ogType={ogType}
+  jsonLd={jsonLd}
+  breadcrumbs={[{ name: section, href: sectionHref }, { name: crumb, href: path }]}
+>
+  <PageHeader title={heading} current={crumb} crumbs={[{ name: section, href: sectionHref }]} />
+  <div class:list={['section container-x layout', { wide }]}>
+    <div class="content"><slot /></div>
+    {!wide && <Sidebar section={section} />}
+  </div>
+  {source && (
+    <div class="container-x">
+      <p class="synced">
+        <Icon name="info" size={14} />
+        <span>
+          From the official FAST-NUCES website, synced on {synced}. Dates, fees and lists change, so confirm anything
+          important with the campus before you rely on it (<a href="/contact/">contact details</a>).
+        </span>
+      </p>
+    </div>
+  )}
+</BaseLayout>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 40px; align-items: start; }
+  .layout.wide { grid-template-columns: minmax(0, 1fr); }
+  .layout :global(.sidebar) { position: sticky; top: calc(var(--header-h) + 20px); }
+  .content { min-width: 0; }
+  .synced {
+    display: flex; gap: 8px; align-items: flex-start;
+    margin: -30px 0 50px; padding: 12px 16px;
+    background: #f4f9fc; border-left: 3px solid var(--theme); font-size: 13px; color: #556;
+  }
+  .synced :global(svg) { flex: none; margin-top: 3px; color: var(--theme-ink); }
+  .synced a { color: var(--theme-ink); text-decoration: underline; }
+  @media (max-width: 991px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .layout :global(.sidebar) { position: static; }
+  }
+</style>

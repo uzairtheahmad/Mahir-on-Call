@@ -1,17 +1,20 @@
-// Inner pages mirrored from pwr.nu.edu.pk. Their HTML lives in pages.json
-// (extracted and cleaned from the official pages on 20 Dec 2026).
+// Inner pages mirrored from pwr.nu.edu.pk and nu.edu.pk. Their HTML lives in pages.json and
+// official.json (extracted and cleaned from the official pages on 20 Dec 2026).
 import raw from './pages.json';
+import { OFFICIAL_PAGES, localizeLinks } from './official';
 
 export const SYNCED_ON = '2026-12-20';
 
-type Section = 'About' | 'Admissions' | 'Student' | 'QEC' | 'Departments';
+export type Section = 'About' | 'Admissions' | 'Student' | 'QEC' | 'Departments' | 'Research' | 'News';
 
 export interface InnerPage {
   path: string; // route, without leading/trailing slash
-  key: keyof typeof raw;
+  /** Key in pages.json or official.json; several keys are shown one after another. */
+  key: string | string[];
   title: string;
   section: Section;
-  officialPath: string;
+  /** Path on pwr.nu.edu.pk (sets rel=canonical); omitted for pages from nu.edu.pk. */
+  officialPath?: string;
   description: string;
   /** Full <title> text, written around what people search for. */
   seoTitle?: string;
@@ -71,6 +74,70 @@ export const INNER_PAGES: InnerPage[] = [
   { path: 'departments/electrical-engineering', key: 'electrical-engineering', title: 'Electrical Engineering', section: 'Departments', officialPath: 'electrical-engineering/',
     description: 'The Electrical Engineering department at FAST University Peshawar (FAST-NUCES): program objectives, learning outcomes and degrees.',
     seoTitle: 'Electrical Engineering at FAST University Peshawar | FAST-NUCES', heading: 'Electrical Engineering at FAST Peshawar' },
+  // ---- Pages that used to link out to the official websites ----
+  { path: 'admissions/scholarships', key: ['scholarship', 'financial-assistance'], title: 'Loans & Scholarships', section: 'Admissions',
+    description: 'FAST University scholarships, need-based financial aid and interest-free loans: who can apply, how merit scholarships work and how to apply at FAST-NUCES Peshawar.',
+    seoTitle: 'FAST University Scholarships, Financial Aid & Interest-Free Loans', heading: 'FAST Scholarships & Financial Aid' },
+  { path: 'admissions/phd-fellowship', key: 'phd-fellowship', title: 'PhD Fellowship', section: 'Admissions',
+    description: 'PhD fellowships at FAST-NUCES: eligibility, stipend and how PhD scholars at FAST University can apply.',
+    seoTitle: 'FAST-NUCES PhD Fellowship: Eligibility & How to Apply', heading: 'FAST-NUCES PhD Fellowship' },
+  { path: 'admissions/programs/ms-data-science', key: 'ms-ds', title: 'MS Data Science', section: 'Admissions',
+    description: 'MS Data Science at FAST University Peshawar: program overview, eligibility, duration and course structure of the FAST-NUCES MS(DS) degree.',
+    seoTitle: 'MS Data Science at FAST University Peshawar | FAST-NUCES MS(DS)', heading: 'MS Data Science' },
+  { path: 'admissions/programs/ms-computer-science', key: 'ms-cs', title: 'MS Computer Science', section: 'Admissions',
+    description: 'MS Computer Science at FAST University Peshawar: program overview, eligibility, coursework and research of the FAST-NUCES MS(CS) degree.',
+    seoTitle: 'MS Computer Science at FAST University Peshawar | FAST-NUCES MS(CS)', heading: 'MS Computer Science' },
+  { path: 'admissions/programs/ms-electrical-engineering', key: 'ms-ee', title: 'MS Electrical Engineering', section: 'Admissions',
+    description: 'MS Electrical Engineering at FAST-NUCES: program overview, eligibility and course structure of the FAST University MS(EE) degree.',
+    seoTitle: 'MS Electrical Engineering at FAST-NUCES | MS(EE) Program', heading: 'MS Electrical Engineering' },
+  { path: 'admissions/programs/phd-computer-science', key: 'phd-cs', title: 'PhD Computer Science', section: 'Admissions',
+    description: 'PhD Computer Science at FAST University Peshawar: admission requirements, coursework, comprehensive exam and research of the FAST-NUCES PhD(CS).',
+    seoTitle: 'PhD Computer Science at FAST University Peshawar | FAST-NUCES', heading: 'PhD Computer Science' },
+  { path: 'admissions/programs/phd-electrical-engineering', key: 'phd-ee', title: 'PhD Electrical Engineering', section: 'Admissions',
+    description: 'PhD Electrical Engineering at FAST-NUCES: admission requirements, coursework, comprehensive exam and research for the FAST University PhD(EE).',
+    seoTitle: 'PhD Electrical Engineering at FAST-NUCES | PhD(EE) Program', heading: 'PhD Electrical Engineering' },
+  { path: 'admissions/programs/bs-artificial-intelligence', key: 'bs-ai', title: 'BS Artificial Intelligence', section: 'Admissions',
+    description: 'BS Artificial Intelligence at FAST University Peshawar: program mission, careers, degree requirements (134 credit hours) and the semester-wise study plan of the FAST-NUCES BS(AI).',
+    seoTitle: 'BS Artificial Intelligence at FAST University Peshawar | FAST-NUCES BS(AI)', heading: 'BS Artificial Intelligence' },
+  { path: 'admissions/programs/bs-computer-engineering', key: 'bs-ce', title: 'BS Computer Engineering', section: 'Admissions',
+    description: 'BS Computer Engineering at FAST University Peshawar: program mission, career opportunities, degree requirements and the semester-wise study plan of the FAST-NUCES BS(CE).',
+    seoTitle: 'BS Computer Engineering at FAST University Peshawar | FAST-NUCES BS(CE)', heading: 'BS Computer Engineering' },
+  { path: 'qec/trainings', key: 'qec-trainings', title: 'Faculty/Staff Trainings', section: 'QEC', officialPath: 'faculty-staff-trainings/',
+    description: 'Training workshops, seminars and CPD activities the QEC at FAST-NUCES Peshawar has organised for faculty and staff.',
+    seoTitle: 'Faculty & Staff Trainings (CPD) | QEC FAST-NUCES Peshawar', heading: 'Faculty & Staff Trainings' },
+  { path: 'qec/contributions', key: 'qec-contributions', title: 'Contributions', section: 'QEC', officialPath: 'contributions/',
+    description: 'Workshops and sessions the QEC at FAST-NUCES Peshawar has led as a resource person for other programs and campuses.',
+    seoTitle: 'QEC Contributions | FAST-NUCES Peshawar', heading: 'QEC Contributions' },
+  { path: 'qec/participations', key: 'qec-participations', title: 'Participations', section: 'QEC', officialPath: 'participations/',
+    description: 'Trainings, conferences and sessions attended by the QEC team of FAST-NUCES Peshawar.',
+    seoTitle: 'QEC Participations | FAST-NUCES Peshawar', heading: 'QEC Participations' },
+  { path: 'qec/downloads', key: 'qec-downloads', title: 'Downloads', section: 'QEC', officialPath: 'qec-downloads/',
+    description: 'QEC forms and manuals for FAST-NUCES Peshawar: course evaluation, surveys, self assessment manual and quality assurance documents.',
+    seoTitle: 'QEC Downloads: Forms, Surveys & Manuals | FAST-NUCES Peshawar', heading: 'QEC Documents & Downloads' },
+  { path: 'departments/electrical-engineering/outcome-based-education', key: 'obe', title: 'Outcome Based Education', section: 'Departments', officialPath: 'outcome_based_education',
+    description: 'Outcome Based Education (OBE) in the Electrical Engineering department at FAST-NUCES Peshawar: vision, mission, PEOs and PLOs.',
+    seoTitle: 'Outcome Based Education (OBE) | Electrical Engineering, FAST Peshawar', heading: 'Outcome Based Education (OBE)' },
+  { path: 'research/cocl', key: 'cocl', title: 'CoCL', section: 'Research', officialPath: 'coCL/index.php',
+    description: 'The Center of Computational Linguistics (CoCL) at FAST-NUCES Peshawar: research in natural language processing, news and publications.',
+    seoTitle: 'Center of Computational Linguistics (CoCL) | FAST-NUCES Peshawar', heading: 'Center of Computational Linguistics (CoCL)' },
+  { path: 'student/final-year-projects', key: 'fyp', title: 'Final Year Projects', section: 'Student', officialPath: 'final_year_project/',
+    description: 'Final Year Projects (FYP) at FAST-NUCES Peshawar: project titles, supervisors and durations.',
+    seoTitle: 'Final Year Projects (FYP) | FAST University Peshawar', heading: 'Final Year Projects' },
+  { path: 'student/notice-board', key: 'noticeboard', title: 'Notice Board', section: 'Student', officialPath: 'noticeboard/',
+    description: 'Notices for FAST-NUCES Peshawar students: timetables, academic calendars and announcements with downloadable attachments.',
+    seoTitle: 'Student Notice Board | FAST-NUCES Peshawar', heading: 'Notice Board' },
+  { path: 'student/code-of-conduct', key: 'code-of-conduct', title: 'Code of Conduct', section: 'Student', officialPath: 'code-of-conduct/',
+    description: 'The student code of conduct at FAST-NUCES: expected behaviour, discipline and what counts as misconduct on campus.',
+    seoTitle: 'Student Code of Conduct | FAST University (FAST-NUCES)', heading: 'Student Code of Conduct' },
+  { path: 'student/academic-calendar', key: 'academic-calendar', title: 'Academic Calendar', section: 'Student', officialPath: 'academic-calendar/',
+    description: 'FAST-NUCES Peshawar academic calendar for the current semester: registration, first day of classes, sessional exams, final exams and results.',
+    seoTitle: 'FAST Academic Calendar Fall 2026 | FAST-NUCES Peshawar', heading: 'Academic Calendar' },
+  { path: 'tenders', key: 'tenders', title: 'Tenders', section: 'About', officialPath: 'tenders/',
+    description: 'Procurement opportunities at FAST-NUCES Peshawar: tenders, RFPs, RFQs, expressions of interest and auctions.',
+    seoTitle: 'Tenders & Procurement | FAST-NUCES Peshawar', heading: 'Procurement & Tenders' },
+  { path: 'careers', key: 'career', title: 'Career', section: 'About',
+    description: 'Jobs at FAST-NUCES: current faculty and staff openings, last dates to apply and the faculty appointment criteria.',
+    seoTitle: 'Jobs at FAST University (FAST-NUCES): Faculty & Staff Careers', heading: 'Careers at FAST-NUCES' },
 ];
 
 // The official site marks "offered" cells with an icon-font link (<a class="fa fa-check">),
@@ -117,13 +184,19 @@ function fixHeadingOrder(html: string): string {
 
 /** Cleaned HTML for a page, with tables wrapped so they scroll on phones. */
 export function pageHtml(key: InnerPage['key']): string {
-  let html = raw[key].html;
+  const keys = Array.isArray(key) ? key : [key];
+  let html = keys
+    .map((k) => (raw as Record<string, { html: string }>)[k]?.html ?? OFFICIAL_PAGES[k]?.html ?? '')
+    .join('');
   if (key === 'degree-programs') {
     html = html.replace(/<td>\s*<a><\/a>\s*<\/td>/g, CHECK).replace(/<td>\s*<\/td>/g, NO_CHECK);
   }
+  if (keys.includes('cocl')) {
+    html = html.replace(/^[\s\S]*?<\/h1>/, '').replace(/<meta\/>/g, '');
+  }
   // Drop the stray, unlabeled <input/> left over from the original page's search box.
   html = html.replace(/<input\s*\/?>/g, '');
-  return addCopyButtons(fixHeadingOrder(html))
+  return addCopyButtons(fixHeadingOrder(localizeLinks(html)))
     .replace(/<table/g, '<div class="table-wrap"><table')
     .replace(/<\/table>/g, '</table></div>');
 }
@@ -134,4 +207,6 @@ export const SECTION_LANDING: Record<Section, string> = {
   Student: '/student/hostel/',
   QEC: '/qec/about-iqae/',
   Departments: '/departments/computer-science/',
+  Research: '/research/cocl/',
+  News: '/news/',
 };
