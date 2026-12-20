@@ -29,13 +29,6 @@ const PIPELINE = [
   { step: 'Speak', text: 'Text-to-speech reads the answer in Urdu' },
 ];
 
-const STACK = [
-  { area: 'Backend', items: ['Python', 'FastAPI', 'LangChain', 'ChromaDB'] },
-  { area: 'Bot frontend', items: ['React', 'Vite', 'Tailwind CSS'] },
-  { area: 'Speech', items: ['Whisper v3 large (STT)', 'Coqui (TTS)'] },
-  { area: 'This website', items: ['Astro', 'React islands', 'Vercel'] },
-];
-
 const people = TEAM.map((m) => ({
   '@type': 'Person',
   name: m.name,
@@ -155,63 +148,29 @@ const jsonLd = [
   </section>
 
   <!-- Team -->
-  <section class="section" id="team">
+  <section class="team-section" id="team">
     <div class="container-x">
-      <h2 class="section-title"><Icon name="users" />The <span class="accent">Team</span></h2>
+      <h2 class="team-title">The team</h2>
       <div class="team">
-        {TEAM.map((m) => (
-          <article class:list={['member', { lead: m.role === 'Team Lead' }]}>
-            <div class="photo">
-              <Image src={PHOTOS[m.photo]} alt={`Portrait of ${m.name}`} widths={[360, 720]} sizes="(min-width: 992px) 360px, 100vw" loading="lazy" />
-              {m.role === 'Team Lead' && <span class="badge">Team Lead</span>}
-            </div>
-            <div class="body">
-              <h3>{m.name}</h3>
-              <p class="role">{m.role}</p>
+        {[...TEAM.map((m) => ({ ...m, img: PHOTOS[m.photo] })), { name: SUPERVISOR.name, role: 'Project Supervisor', img: supervisorPhoto, links: [] as { label: string; href: string; icon: string }[] }].map((m) => (
+          <article class="member">
+            <Image src={m.img} alt={`Portrait of ${m.name}`} width={240} height={240} class="avatar" loading="lazy" />
+            <h3>{m.name}</h3>
+            <p class="role">{m.role}</p>
+            {m.links.length > 0 && (
               <ul class="links">
                 {m.links.map((l) => (
                   <li>
-                    <a href={l.href} target="_blank" rel="noopener me" aria-label={`${m.name} on ${l.label}`}>
+                    <a href={l.href} target="_blank" rel="noopener me" aria-label={`${m.name}'s ${l.label}`}>
                       <Icon name={l.icon} size={16} />
                       <span>{l.label}</span>
                     </a>
                   </li>
                 ))}
               </ul>
-            </div>
+            )}
           </article>
         ))}
-      </div>
-
-      <div class="supervisor">
-        <Image src={supervisorPhoto} alt={`Portrait of ${SUPERVISOR.name}`} width={140} height={140} loading="lazy" />
-        <div>
-          <p class="kicker">Supervisor</p>
-          <h3>{SUPERVISOR.name}</h3>
-          <p>{SUPERVISOR.title}, {SUPERVISOR.org}</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section bg-lighter">
-    <div class="container-x">
-      <h2 class="section-title"><Icon name="code" />Built <span class="accent">with</span></h2>
-      <div class="stack">
-        {STACK.map((s) => (
-          <div>
-            <h3>{s.area}</h3>
-            <ul>{s.items.map((i) => <li>{i}</li>)}</ul>
-          </div>
-        ))}
-      </div>
-      <div class="repo">
-        <Icon name="github" size={34} />
-        <div>
-          <h3>Source code</h3>
-          <p>The bot (backend and frontend) and this website are open on GitHub.</p>
-        </div>
-        <a href={SITE.repo} class="btn btn-theme" target="_blank" rel="noopener">github.com/uzairtheahmad/Mahir-on-Call</a>
       </div>
     </div>
   </section>
@@ -272,50 +231,37 @@ const jsonLd = [
   .feature h3 { margin: 12px 0 8px; font-size: 16px; font-weight: 600; }
   .feature p { margin: 0; font-size: 13.5px; }
 
-  .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
-  .member { background: #fff; border: 1px solid var(--line); transition: box-shadow .3s, transform .3s; }
-  .member:hover { box-shadow: 0 16px 40px rgba(0,0,0,.08); transform: translateY(-4px); }
-  .member.lead { border-top: 3px solid var(--theme); }
-  .photo { position: relative; aspect-ratio: 1; overflow: hidden; background: #eef2f4; }
-  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .6s; }
-  .member:hover .photo :global(img) { transform: scale(1.04); }
-  .badge { position: absolute; top: 14px; left: 0; background: var(--theme); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 12px; text-transform: uppercase; letter-spacing: .5px; }
-  .body { padding: 20px 22px 24px; }
-  .member h3 { margin: 0; font-size: 20px; font-weight: 600; color: #222; }
-  .role { margin: 2px 0 14px; color: var(--theme); font-size: 13px; text-transform: uppercase; letter-spacing: .5px; }
-  .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .links a {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-    border: 1px solid #dde3e7; font-size: 12.5px; color: #333; transition: all .2s;
+  .team-section { background: #172243; padding: 70px 0 80px; }
+  .team-title { margin: 0 0 50px; text-align: center; color: #fff; font-family: var(--font-display); font-size: clamp(30px, 4vw, 40px); font-weight: 800; }
+  .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .member {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 36px 14px 32px; border: 2px solid #26355f; border-radius: 26px;
+    transition: border-color .3s, transform .3s, background .3s;
   }
-  .links a:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
-
-  .supervisor { display: flex; align-items: center; gap: 24px; margin-top: 40px; padding: 24px; background: var(--lighter); border-left: 3px solid var(--navy); }
-  .supervisor :global(img) { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; flex: none; }
-  .supervisor h3 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
-  .supervisor p { margin: 0; }
-
-  .stack { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-  .stack h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: #222; }
-  .stack ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
-  .stack li { padding: 4px 10px; background: #fff; border: 1px solid var(--line); font-size: 12.5px; }
-  .repo { display: flex; align-items: center; gap: 20px; margin-top: 36px; padding: 24px; background: #fff; border: 1px solid var(--line); }
-  .repo h3 { margin: 0; font-size: 17px; font-weight: 600; }
-  .repo p { margin: 0; font-size: 13.5px; }
-  .repo .btn { margin-left: auto; text-transform: none; }
+  .member:hover { border-color: #3c5190; background: rgba(255, 255, 255, .02); transform: translateY(-4px); }
+  .member :global(.avatar) { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; object-position: top; border: 3px solid #26355f; }
+  .member h3 { margin: 24px 0 6px; color: #fff; font-family: var(--font-display); font-size: 20px; font-weight: 700; }
+  .role { margin: 0 0 24px; color: #a6b0c8; font-size: 15px; }
+  .links { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .links a {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px;
+    border: 2px solid #26355f; border-radius: 999px; color: #dbe1ee; font-size: 14px; font-weight: 600;
+    transition: border-color .2s, background .2s, color .2s;
+  }
+  .links a:hover { border-color: var(--theme); background: var(--theme); color: #fff; }
 
   .ownership { background: var(--navy); color: #b8c6ce; padding: 26px 0; text-align: center; font-size: 13px; }
   .ownership p { margin: 0; }
 
+  @media (max-width: 1199px) {
+    .team { grid-template-columns: repeat(2, minmax(0, 340px)); justify-content: center; }
+  }
   @media (max-width: 991px) {
     .intro { grid-template-columns: 1fr; }
-    .team { grid-template-columns: repeat(2, 1fr); }
-    .stack { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 640px) {
-    .team, .stack { grid-template-columns: 1fr; }
+    .team { grid-template-columns: minmax(0, 360px); }
     .notice { grid-template-columns: 1fr; padding: 20px; }
-    .supervisor, .repo { flex-direction: column; text-align: center; }
-    .repo .btn { margin: 0; }
   }
 </style>

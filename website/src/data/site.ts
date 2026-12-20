@@ -157,25 +157,25 @@ export const isExternal = (href: string) => /^https?:\/\//.test(href);
 export const TEAM = [
   {
     name: 'Uzair Ahmad',
-    role: 'Team Lead',
+    role: 'Project Lead',
     rollNo: '22P-9021',
     photo: 'uzair',
     links: [
-      { label: 'Portfolio', href: 'https://uzairahmad.dev', icon: 'globe' },
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/uzairtheahmad/', icon: 'linkedin' },
+      { label: 'Website', href: 'https://uzairahmad.dev', icon: 'globe' },
       { label: 'GitHub', href: 'https://github.com/uzairtheahmad', icon: 'github' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/uzairtheahmad/', icon: 'linkedin' },
     ],
   },
   {
     name: 'Arsalan Mateen',
-    role: 'Team Member',
+    role: 'Project Developer',
     rollNo: '22P-9024',
     photo: 'arsalan',
     links: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/arsalanmateen/', icon: 'linkedin' }],
   },
   {
     name: 'Muhammad Sohaib',
-    role: 'Team Member',
+    role: 'Project Developer',
     rollNo: '22P-9035',
     photo: 'sohaib',
     links: [
