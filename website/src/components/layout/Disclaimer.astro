@@ -1,0 +1,27 @@
+---
+import Icon from '../Icon.astro';
+import { OFFICIAL } from '../../data/site';
+---
+<div class="disclaimer" role="note">
+  <div class="container-x disclaimer-inner">
+    <Icon name="info" size={15} />
+    <p>
+      <strong>Unofficial student project.</strong>{' '}
+      <span class="hide-sm">A Final Year Project rebuild, not owned by or affiliated with FAST-NUCES.{' '}</span>
+      Official site: <a href={OFFICIAL} rel="noopener">pwr.nu.edu.pk</a>{' '}
+      <span aria-hidden="true">·</span>{' '}
+      <a href="/about/">About this project</a>
+    </p>
+  </div>
+</div>
+
+<style>
+  .disclaimer { background: #0b141a; color: #c9d3d9; font-size: 12px; line-height: 1.4; }
+  .disclaimer-inner { display: flex; align-items: center; justify-content: center; gap: 8px; padding-block: 6px; text-align: center; }
+  .disclaimer :global(svg) { color: var(--theme); flex: none; }
+  .disclaimer p { margin: 0; }
+  .disclaimer strong { color: #fff; font-weight: 600; }
+  .disclaimer a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
+  .disclaimer a:hover { color: var(--theme); }
+  @media (max-width: 767px) { .hide-sm { display: none; } }
+</style>

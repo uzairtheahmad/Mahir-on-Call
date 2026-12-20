@@ -1,0 +1,139 @@
+---
+// Lightweight carousel built on CSS scroll-snap. Works with swipe, trackpad,
+// keyboard and the arrow buttons; replaces the original jQuery Owl Carousel.
+import Icon from '../Icon.astro';
+
+interface Props {
+  label: string;
+  /** Items visible at each breakpoint: [mobile, ≥576, ≥768, ≥992] */
+  perView?: [number, number, number, number];
+  gap?: number;
+  nav?: 'top' | 'sides' | 'dots';
+  /** Autoplay interval in ms; 0 disables it. */
+  autoplay?: number;
+  theme?: 'light' | 'dark';
+}
+const { label, perView = [1, 2, 3, 3], gap = 15, nav = 'top', autoplay = 0, theme = 'light' } = Astro.props;
+const style = `--pv0:${perView[0]};--pv1:${perView[1]};--pv2:${perView[2]};--pv3:${perView[3]};--gap:${gap}px`;
+---
+<div
+  class:list={['carousel', `nav-${nav}`, `theme-${theme}`]}
+  data-carousel
+  data-autoplay={autoplay || undefined}
+  role="region"
+  aria-roledescription="carousel"
+  aria-label={label}
+  style={style}
+>
+  {nav !== 'dots' && (
+    <div class="c-nav">
+      <button type="button" class="c-prev" aria-label="Previous"><Icon name="chevron-left" size={16} stroke={2.2} /></button>
+      <button type="button" class="c-next" aria-label="Next"><Icon name="chevron-right" size={16} stroke={2.2} /></button>
+    </div>
+  )}
+  <div class="c-track" tabindex="0">
+    <slot />
+  </div>
+  {nav === 'dots' && <div class="c-dots" role="tablist" aria-label={`${label} slides`}></div>}
+</div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('.c-track')!;
+    const slides = () => Array.from(track.children) as HTMLElement[];
+    const step = () => {
+      const first = slides()[0];
+      if (!first) return track.clientWidth;
+      const gap = parseFloat(getComputedStyle(track).columnGap || '0') || 0;
+      return first.getBoundingClientRect().width + gap;
+    };
+    const atEnd = () => track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    const go = (dir: 1 | -1) => {
+      if (dir === 1 && atEnd()) track.scrollTo({ left: 0, behavior: reduce ? 'auto' : 'smooth' });
+      else if (dir === -1 && track.scrollLeft <= 4) track.scrollTo({ left: track.scrollWidth, behavior: reduce ? 'auto' : 'smooth' });
+      else track.scrollBy({ left: dir * step(), behavior: reduce ? 'auto' : 'smooth' });
+    };
+    root.querySelector('.c-prev')?.addEventListener('click', () => go(-1));
+    root.querySelector('.c-next')?.addEventListener('click', () => go(1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+
+    // Dots (one per slide) for single-item carousels.
+    const dotsWrap = root.querySelector<HTMLElement>('.c-dots');
+    if (dotsWrap) {
+      const dots = slides().map((_, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-label', `Slide ${i + 1}`);
+        b.addEventListener('click', () => track.scrollTo({ left: i * step(), behavior: reduce ? 'auto' : 'smooth' }));
+        dotsWrap.appendChild(b);
+        return b;
+      });
+      const sync = () => {
+        const i = Math.round(track.scrollLeft / step());
+        dots.forEach((d, j) => d.setAttribute('aria-selected', String(i === j)));
+      };
+      track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+      sync();
+    }
+
+    // Autoplay, paused on hover/focus, when off-screen, or with reduced motion.
+    const interval = Number(root.dataset.autoplay || 0);
+    if (interval && !reduce) {
+      let paused = false;
+      let visible = false;
+      ['mouseenter', 'focusin', 'touchstart'].forEach((ev) => root.addEventListener(ev, () => (paused = true), { passive: true }));
+      ['mouseleave', 'focusout'].forEach((ev) => root.addEventListener(ev, () => (paused = false)));
+      new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(root);
+      setInterval(() => { if (!paused && visible && !document.hidden) go(1); }, interval);
+    }
+  });
+</script>
+
+<style>
+  .carousel { position: relative; }
+  .c-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--pv0) - 1) * var(--gap)) / var(--pv0));
+    gap: var(--gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .c-track::-webkit-scrollbar { display: none; }
+  .c-track > :global(*) { scroll-snap-align: start; min-width: 0; }
+  @media (min-width: 576px) { .c-track { grid-auto-columns: calc((100% - (var(--pv1) - 1) * var(--gap)) / var(--pv1)); } }
+  @media (min-width: 768px) { .c-track { grid-auto-columns: calc((100% - (var(--pv2) - 1) * var(--gap)) / var(--pv2)); } }
+  @media (min-width: 992px) { .c-track { grid-auto-columns: calc((100% - (var(--pv3) - 1) * var(--gap)) / var(--pv3)); } }
+
+  .c-nav button {
+    display: grid; place-items: center; width: 32px; height: 32px;
+    background: #eee; color: #555; border: 0; cursor: pointer; transition: background .2s, color .2s;
+  }
+  .c-nav button:hover { background: var(--theme); color: #fff; }
+
+  /* "owl-nav-top": arrows in the top right corner, beside the section title */
+  .nav-top .c-nav { position: absolute; right: 0; top: -66px; display: flex; gap: 4px; }
+
+  /* Arrows floating over the edges */
+  .nav-sides .c-nav { pointer-events: none; position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; z-index: 2; }
+  .nav-sides .c-nav button { pointer-events: auto; background: rgba(255, 255, 255, .85); height: 44px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .nav-sides .c-prev { margin-left: -6px; }
+  .nav-sides .c-next { margin-right: -6px; }
+
+  .c-dots { display: flex; justify-content: center; gap: 8px; margin-top: 30px; }
+  .c-dots :global(button) {
+    width: 11px; height: 11px; border-radius: 50%; padding: 0; cursor: pointer;
+    background: transparent; border: 2px solid #ccc; transition: background .2s, border-color .2s;
+  }
+  .c-dots :global(button[aria-selected='true']) { background: #ccc; }
+  .theme-dark .c-dots :global(button) { border-color: #9aa5ab; }
+  .theme-dark .c-dots :global(button[aria-selected='true']) { background: #fff; border-color: #fff; }
+</style>

@@ -1,0 +1,33 @@
+---
+import { getImage } from 'astro:assets';
+import headerImg from '../assets/page-header.jpg';
+
+interface Crumb { name: string; href: string }
+interface Props { title: string; crumbs?: Crumb[] }
+const { title, crumbs = [] } = Astro.props;
+const bg = await getImage({ src: headerImg, width: 1920, format: 'webp' });
+---
+<section class="inner-header" style={`--bg: url(${bg.src})`}>
+  <div class="container-x">
+    <h1>{title}</h1>
+    <nav aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        {crumbs.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+        <li aria-current="page">{title}</li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<style>
+  .inner-header { position: relative; padding: 70px 0 30px; background: var(--bg) center / cover no-repeat; }
+  .inner-header::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
+  .container-x { position: relative; }
+  h1 { margin: 0 0 10px; color: #fff; font-size: clamp(26px, 4vw, 36px); font-weight: 600; }
+  ol { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 13px; color: #ccc; }
+  li + li::before { content: '/'; margin: 0 8px; color: #999; }
+  a { color: #fff; }
+  a:hover { color: var(--theme); }
+  [aria-current] { color: #bbb; }
+</style>

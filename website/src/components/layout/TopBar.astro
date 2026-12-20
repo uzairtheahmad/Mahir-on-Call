@@ -1,0 +1,38 @@
+---
+import Icon from '../Icon.astro';
+import { TOP_LINKS, SOCIALS } from '../../data/site';
+---
+<div class="topbar">
+  <div class="container-x topbar-inner">
+    <nav aria-label="Quick links">
+      <ul class="quick">
+        {TOP_LINKS.map((l) => (
+          <li><a href={l.href} target="_blank" rel="noopener">{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <ul class="socials">
+      {SOCIALS.map((s) => (
+        <li>
+          <a href={s.href} target="_blank" rel="noopener" aria-label={`FAST Peshawar on ${s.name}`}>
+            <Icon name={s.icon} size={14} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .topbar { background: var(--theme); color: #fff; font-size: 13px; }
+  .topbar-inner { display: flex; align-items: center; justify-content: space-between; min-height: 40px; gap: 12px; }
+  .quick, .socials { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+  .quick li::before { content: '|'; margin: 0 12px 0 0; opacity: .9; }
+  .quick li + li { margin-left: 12px; }
+  .quick a:hover, .socials a:hover { color: var(--navy); }
+  .socials { gap: 4px; }
+  .socials a { display: grid; place-items: center; width: 32px; height: 32px; }
+  @media (max-width: 575px) {
+    .topbar-inner { justify-content: center; flex-wrap: wrap; padding-block: 4px; }
+  }
+</style>

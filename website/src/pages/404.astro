@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { OFFICIAL } from '../data/site';
+---
+<BaseLayout title="Page not found" noindex>
+  <PageHeader title="Page not found" />
+  <section class="section container-x nf">
+    <p class="code">404</p>
+    <p>The page you're looking for isn't part of this rebuild. It may exist on the official campus website.</p>
+    <div class="actions">
+      <a href="/" class="btn btn-theme">Back to home</a>
+      <a href={OFFICIAL} class="btn btn-dark" rel="noopener">Open pwr.nu.edu.pk</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { text-align: center; }
+  .code { margin: 0; font-size: 96px; font-weight: 700; line-height: 1; color: var(--theme); }
+  .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+</style>
