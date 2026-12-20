@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { FAQ, exactFaq, matchFaq, pickFollowUps } from './faq'
+import { UI, DEFAULT_LANG, faqText, exactFaq, matchFaq, pickFollowUps } from './faq'
 
 export const DEFAULT_API_URL = 'http://localhost:8000'
 const MAX_SECONDS = 30
@@ -20,7 +20,7 @@ function nowTimestamp() {
 }
 
 export default function useVoiceRecorder(options = {}) {
-    const { autoPlay = true, apiUrl = DEFAULT_API_URL } = options
+    const { autoPlay = true, apiUrl = DEFAULT_API_URL, lang = DEFAULT_LANG } = options
     const API_URL = (apiUrl || DEFAULT_API_URL).replace(/\/$/, '')
 
     const [status, setStatus] = useState('idle')
@@ -38,6 +38,8 @@ export default function useVoiceRecorder(options = {}) {
     const messagesRef = useRef(messages)
     const askedRef = useRef(new Set()) // FAQ ids already answered, so follow-ups stay fresh
     const timersRef = useRef([])
+    const langRef = useRef(lang) // pre-written answers use the chat's chosen language
+    langRef.current = lang
     // Web Audio nodes for the live waveform. Non-critical — recording still
     // works even if this setup fails. Components read analyserRef.current
     // inside an rAF loop to draw live frequency data.
@@ -182,13 +184,13 @@ export default function useVoiceRecorder(options = {}) {
 
     // Answer one of Mahir's pre-written questions instantly (no server needed).
     const answerFromFaq = useCallback((faqId, userText) => {
-        const item = FAQ[faqId]
+        const item = faqText(faqId, langRef.current)
         if (!item) return
         setErrorMessage('')
         setMessages(prev => [...prev, userMessage(userText || item.q)])
         setStatus('processing')
         later(() => {
-            setMessages(prev => [...prev, botMessage(item.a, faqId)])
+            setMessages(prev => [...prev, botMessage(faqText(faqId, langRef.current).a, faqId)])
             setStatus('idle')
         }, 600 + Math.random() * 400)
     }, [])
@@ -306,12 +308,10 @@ export default function useVoiceRecorder(options = {}) {
             // Server unavailable: fall back to the closest pre-written answer.
             const hit = matchFaq(trimmed)
             if (hit) {
-                setMessages(prev => [...prev, botMessage(FAQ[hit].a, hit)])
+                setMessages(prev => [...prev, botMessage(faqText(hit, langRef.current).a, hit)])
                 setStatus('idle')
             } else if (err instanceof TypeError) {
-                setMessages(prev => [...prev, botMessage(
-                    "I can't reach my server right now, so I can only answer common questions. Try one of these:",
-                )])
+                setMessages(prev => [...prev, botMessage((UI[langRef.current] || UI.en).noServer)])
                 setStatus('idle')
             } else {
                 setStatus('error')

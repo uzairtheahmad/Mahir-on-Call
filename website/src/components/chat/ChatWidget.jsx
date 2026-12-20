@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import useVoiceRecorder, { DEFAULT_API_URL } from './useVoiceRecorder'
 import LiveWaveform from './LiveWaveform'
-import { FAQ, STARTERS } from './faq'
+import { LANGUAGES, DEFAULT_LANG, STARTERS, UI, faqText, isUrduScript } from './faq'
+
+const LANG_KEY = 'mahir-lang'
 
 // Split reply text into segments: plain text, **bold** and [label](url) links.
 // Links may be absolute (https://…) or on this site (/path/).
@@ -21,10 +23,11 @@ function parseRich(text) {
 }
 
 // Break segments into word-sized units for the typing effect (a link stays whole).
-function toUnits(segs) {
+function toUnits(segs, rtl) {
     const units = []
     segs.forEach((seg) => {
-        if (seg.type === 'link') units.push(seg)
+        // A link stays whole; so does a Latin bold run (phone, email) inside Urdu.
+        if (seg.type === 'link' || (rtl && seg.type === 'bold' && !isUrduScript(seg.content))) units.push(seg)
         else seg.content.split(/(?<=\s)/).forEach((w) => w && units.push({ ...seg, content: w }))
     })
     return units
@@ -44,7 +47,10 @@ function renderUnit(u, key) {
             </a>
         )
     }
-    if (u.type === 'bold') return <strong key={key} className="font-semibold">{u.content}</strong>
+    if (u.type === 'bold') {
+        const ltr = !isUrduScript(u.content) && /[A-Za-z0-9]/.test(u.content)
+        return <strong key={key} className="font-semibold" {...(ltr ? { dir: 'ltr' } : {})}>{u.content}</strong>
+    }
     return <span key={key}>{u.content}</span>
 }
 
@@ -55,7 +61,7 @@ function RichText({ text }) {
 
 // Reveal a reply word by word, as if Mahir were typing it, then call onDone.
 function TypingText({ text, onDone, onTick }) {
-    const units = React.useMemo(() => toUnits(parseRich(text)), [text])
+    const units = React.useMemo(() => toUnits(parseRich(text), isUrduScript(text)), [text])
     const [shown, setShown] = useState(0)
     const doneRef = useRef(false)
 
@@ -125,6 +131,22 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
     const [serverOnline, setServerOnline] = useState(null) // null = unknown
     const [showTop, setShowTop] = useState(false)
     const [onAbout, setOnAbout] = useState(false)
+    const [lang, setLang] = useState(DEFAULT_LANG)
+    const [confirmClear, setConfirmClear] = useState(false)
+    const t = UI[lang] || UI.en
+    const keepChattingRef = useRef(null)
+
+    // Remember the visitor's chat language between visits.
+    useEffect(() => {
+        try {
+            const saved = localStorage.getItem(LANG_KEY)
+            if (saved && UI[saved]) setLang(saved)
+        } catch {}
+    }, [])
+    const changeLang = (next) => {
+        setLang(next)
+        try { localStorage.setItem(LANG_KEY, next) } catch {}
+    }
 
     // Custom Message form state
     const [formEmail, setFormEmail] = useState('')
@@ -144,7 +166,7 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
         answerFromFaq,
         finishTyping,
         reset,
-    } = useVoiceRecorder({ autoPlay: false, apiUrl: API_URL })
+    } = useVoiceRecorder({ autoPlay: false, apiUrl: API_URL, lang })
 
     const messagesEndRef = useRef(null)
     const audioRef = useRef(null)
@@ -262,14 +284,25 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
     // Escape closes the panel.
     useEffect(() => {
         if (!isOpen) return
-        const onKey = (e) => { if (e.key === 'Escape') handleClose() }
+        const onKey = (e) => {
+            if (e.key !== 'Escape') return
+            if (confirmClear) setConfirmClear(false)
+            else handleClose()
+        }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
-    }, [isOpen, handleClose])
+    }, [isOpen, handleClose, confirmClear])
+
+    // Put focus on the safe choice when the delete warning opens.
+    useEffect(() => {
+        if (confirmClear) requestAnimationFrame(() => keepChattingRef.current?.focus())
+    }, [confirmClear])
 
     const handleClearChat = () => {
         stopCurrentAudio()
         reset()
+        setConfirmClear(false)
+        requestAnimationFrame(() => inputRef.current?.focus())
     }
 
     const resetContactForm = () => {
@@ -374,7 +407,7 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
             role="dialog"
             aria-modal="false"
             aria-label="Mahir voice assistant"
-            className="fixed z-50 inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[420px] sm:h-[min(640px,calc(100dvh-3rem))] sm:rounded-xl bg-surface sm:border border-border shadow-2xl flex flex-col overflow-hidden font-sans text-text-primary chat-panel-in"
+            className="mahir-panel fixed z-50 inset-0 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[420px] sm:h-[min(640px,calc(100dvh-3rem))] sm:rounded-xl bg-surface sm:border border-border shadow-2xl flex flex-col overflow-hidden font-sans text-text-primary chat-panel-in"
         >
             {/* Header */}
             <div className="px-4 py-3 bg-navy flex items-center justify-between shrink-0 border-b-2 border-primary">
@@ -384,20 +417,40 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                     </span>
                     <div className="min-w-0">
                         <h2 className="text-white font-bold text-sm tracking-wide leading-tight">Mahir</h2>
-                        <p className="text-[11px] leading-tight text-white/60 flex items-center gap-1.5">
+                        <p className="text-[11px] leading-tight text-white/60 flex items-center gap-1.5 whitespace-nowrap overflow-hidden">
                             <span className={`inline-block w-1.5 h-1.5 rounded-full ${serverOnline === false ? 'bg-red-400' : serverOnline ? 'bg-emerald-400' : 'bg-white/40'}`} aria-hidden="true" />
-                            {serverOnline === false ? 'Offline' : 'Urdu & English voice assistant'}
+                            <span className="truncate">{serverOnline === false ? t.offline : t.status}</span>
                         </p>
                     </div>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
+                    <label className="relative flex items-center mr-1" title={t.language}>
+                        <span className="sr-only">{t.language}</span>
+                        <svg className="pointer-events-none absolute left-2 w-3.5 h-3.5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <path strokeLinecap="round" d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+                        </svg>
+                        <select
+                            value={lang}
+                            onChange={(e) => changeLang(e.target.value)}
+                            className="appearance-none bg-white/10 hover:bg-white/15 text-white text-xs font-semibold rounded-lg pl-7 pr-6 py-1.5 border border-white/15 focus:outline-none focus:border-primary transition-colors cursor-pointer"
+                        >
+                            {LANGUAGES.map((l) => (
+                                <option key={l.id} value={l.id} className="text-[#222] bg-white">{l.label}</option>
+                            ))}
+                        </select>
+                        <svg className="pointer-events-none absolute right-1.5 w-3 h-3 text-white/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+                        </svg>
+                    </label>
                     {messages.length > 0 && (
                         <button
                             type="button"
-                            onClick={handleClearChat}
+                            onClick={() => setConfirmClear(true)}
                             className="p-2 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                            title="Start new conversation"
-                            aria-label="Start new conversation"
+                            title={t.clearTitle}
+                            aria-label={t.clearTitle}
+                            aria-haspopup="dialog"
                         >
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -432,7 +485,7 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
 
             {serverOnline === false && (
                 <div className="px-4 py-2.5 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs leading-relaxed shrink-0" role="status">
-                    Mahir's live server is offline, so answers come from a built-in list of common questions.
+                    <span lang={lang === 'ur' ? 'ur' : undefined} dir={lang === 'ur' ? 'rtl' : undefined} className="block">{t.offlineBanner}</span>
                 </div>
             )}
 
@@ -528,9 +581,9 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                                 >
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002" />
                                 </svg>
-                                <p className="mt-5 text-text-primary text-sm font-bold">Hi, I'm Mahir</p>
-                                <p className="mt-1 text-text-muted text-xs font-medium">
-                                    Ask about admissions, fees or programs. Type, or tap the mic and speak in Urdu or English.
+                                <p lang={lang === 'ur' ? 'ur' : undefined} dir={lang === 'ur' ? 'rtl' : undefined} className="mt-5 text-text-primary text-sm font-bold">{t.welcomeTitle}</p>
+                                <p lang={lang === 'ur' ? 'ur' : undefined} dir={lang === 'ur' ? 'rtl' : undefined} className="mt-1 text-text-muted text-xs font-medium">
+                                    {t.welcomeBody}
                                 </p>
                             </div>
                         )}
@@ -546,7 +599,10 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                                         ? 'bg-primary text-white rounded-2xl rounded-br-sm px-4 py-2.5'
                                         : `bg-surface border border-border text-text-primary rounded-2xl rounded-bl-sm px-4 py-2.5${hasAudio ? ' pr-11' : ''}`
                                         }`}>
-                                        <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                                        <p
+                                            className="text-sm leading-relaxed whitespace-pre-wrap"
+                                            {...(isUrduScript(msg.text) ? { lang: 'ur', dir: 'rtl' } : { dir: 'auto' })}
+                                        >
                                             {isUser
                                                 ? msg.text
                                                 : msg.animate
@@ -579,7 +635,7 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                                     </span>
                                     {!isUser && isLast && msg.showFollowUps && msg.followUps?.length > 0 && !isProcessing && (
                                         <div className="mt-3 w-full" role="group" aria-label="Suggested follow-up questions">
-                                            <p className="followup-in text-[10px] font-bold uppercase tracking-widest text-text-muted mb-1.5 ml-1">You might also ask</p>
+                                            <p lang={lang === 'ur' ? 'ur' : undefined} className="followup-in text-[10px] font-bold uppercase tracking-widest text-text-muted mb-1.5 ml-1">{t.followUps}</p>
                                             <div className="flex flex-col items-start gap-1.5">
                                                 {msg.followUps.map((fid, i) => (
                                                     <button
@@ -589,8 +645,8 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                                                         style={{ animationDelay: `${120 + i * 140}ms` }}
                                                         className="followup-in group max-w-[92%] flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-light border border-primary/25 text-primary text-xs font-semibold text-left hover:bg-primary hover:text-white hover:border-primary transition-colors cursor-pointer"
                                                     >
-                                                        <span>{FAQ[fid].q}</span>
-                                                        <svg className="w-3 h-3 shrink-0 opacity-70 group-hover:opacity-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                        <span lang={lang === 'ur' ? 'ur' : undefined} dir={lang === 'ur' ? 'rtl' : undefined}>{faqText(fid, lang).q}</span>
+                                                        <svg className={`w-3 h-3 shrink-0 opacity-70 group-hover:opacity-100${lang === 'ur' ? ' -scale-x-100' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                                             <path d="M5 12h14M13 6l6 6-6 6" />
                                                         </svg>
                                                     </button>
@@ -615,7 +671,7 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                         {isListening && (
                             <div className="flex justify-center">
                                 <div className="px-4 py-2 rounded-full bg-primary/10 animate-pulse">
-                                    <span className="text-primary text-xs font-bold">Listening… tap stop when you're done</span>
+                                    <span lang={lang === 'ur' ? 'ur' : undefined} className="text-primary text-xs font-bold">{t.listening}</span>
                                 </div>
                             </div>
                         )}
@@ -639,7 +695,7 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                                     disabled={isListening}
                                     className="group w-full flex items-center justify-between gap-3 px-3.5 py-2 rounded-lg bg-background border border-border text-left text-text-secondary hover:border-primary/50 hover:bg-primary-light hover:text-primary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
-                                    <span className="text-xs font-medium truncate">{FAQ[id].q}</span>
+                                    <span lang={lang === 'ur' ? 'ur' : undefined} dir={lang === 'ur' ? 'rtl' : undefined} className="text-xs font-medium truncate">{faqText(id, lang).q}</span>
                                     <svg className="w-3.5 h-3.5 shrink-0 text-text-muted group-hover:text-primary transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                         <polyline points="9 10 4 15 9 20" />
                                         <path d="M20 4v7a4 4 0 0 1-4 4H4" />
@@ -659,7 +715,8 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={handleKeyDown}
-                            placeholder="Type your question"
+                            placeholder={t.placeholder}
+                            dir={lang === 'ur' ? 'rtl' : 'auto'}
                             disabled={isListening || isProcessing}
                             autoComplete="off"
                             className="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-background border border-border text-text-primary text-base sm:text-sm placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors disabled:opacity-50"
@@ -711,6 +768,46 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                         )}
                     </div>
                 </>
+            )}
+
+            {/* Delete-chat warning, shown over the panel */}
+            {confirmClear && (
+                <div className="absolute inset-0 z-10 grid place-items-center p-6 bg-navy/60 backdrop-blur-[2px] confirm-fade-in">
+                    <div
+                        role="alertdialog"
+                        aria-modal="true"
+                        aria-labelledby="mahir-clear-title"
+                        aria-describedby="mahir-clear-body"
+                        lang={lang === 'ur' ? 'ur' : undefined}
+                        dir={lang === 'ur' ? 'rtl' : undefined}
+                        className="w-full max-w-[320px] rounded-xl bg-surface shadow-2xl border border-border p-5 text-center confirm-pop-in"
+                    >
+                        <span className="mx-auto w-12 h-12 rounded-full bg-red-50 text-red-600 grid place-items-center" aria-hidden="true">
+                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+                            </svg>
+                        </span>
+                        <h3 id="mahir-clear-title" className="mt-3 text-base font-bold text-text-primary">{t.clearTitle}</h3>
+                        <p id="mahir-clear-body" className="mt-1.5 text-xs leading-relaxed text-text-muted">{t.clearBody}</p>
+                        <div className="mt-5 flex flex-col gap-2">
+                            <button
+                                type="button"
+                                onClick={handleClearChat}
+                                className="w-full py-2.5 rounded-lg bg-red-600 text-white text-sm font-bold hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 transition-colors cursor-pointer"
+                            >
+                                {t.clearYes}
+                            </button>
+                            <button
+                                ref={keepChattingRef}
+                                type="button"
+                                onClick={() => setConfirmClear(false)}
+                                className="w-full py-2.5 rounded-lg bg-surface border border-border text-text-primary text-sm font-semibold hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors cursor-pointer"
+                            >
+                                {t.clearNo}
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     )

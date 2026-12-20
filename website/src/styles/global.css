@@ -172,3 +172,18 @@ img { max-width: 100%; height: auto; }
 /* Mahir: follow-up question chips fade/slide in one after another. */
 @keyframes followup-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .followup-in { animation: followup-in .35s ease-out both; }
+
+/* Mahir: Urdu text uses a Nastaliq/Naskh face with room for its tall letters. */
+.mahir-panel :lang(ur) {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', 'Geeza Pro', serif;
+  line-height: 2.1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.mahir-panel p:lang(ur) { font-size: 15px; }
+
+/* Mahir: delete-chat warning. */
+@keyframes confirm-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes confirm-pop-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+.confirm-fade-in { animation: confirm-fade-in .18s ease-out both; }
+.confirm-pop-in { animation: confirm-pop-in .22s ease-out both; }
