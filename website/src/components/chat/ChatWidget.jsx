@@ -5,6 +5,15 @@ import { LANGUAGES, DEFAULT_LANG, STARTERS, UI, faqText, isUrduScript } from './
 import { TEAM } from '../../data/site'
 
 const LEAD = TEAM[0]
+const LEAD_FIRST = LEAD.name.split(' ')[0]
+// Contact form endpoint on this site (emails the message to the site owner).
+const CONTACT_ENDPOINT = '/api/contact/'
+const CONTACT_ERRORS = {
+    email: 'Please enter a valid email address.',
+    contact: 'Please enter a valid contact number (digits only).',
+    message: 'Please write a message.',
+    rate: 'Too many messages. Please try again in a few minutes.',
+}
 
 const LANG_KEY = 'mahir-lang'
 
@@ -157,6 +166,8 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
     const [formMessage, setFormMessage] = useState('')
     const [formStatus, setFormStatus] = useState('idle')
     const [formError, setFormError] = useState('')
+    const [formTrap, setFormTrap] = useState('')
+    const [sentTo, setSentTo] = useState('')
 
     const {
         status,
@@ -312,6 +323,7 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
         setFormEmail('')
         setFormContact('')
         setFormMessage('')
+        setFormTrap('')
         setFormStatus('idle')
         setFormError('')
     }
@@ -337,22 +349,23 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
         setFormStatus('sending')
         setFormError('')
         try {
-            const res = await fetch(`${API_URL}/contact-message`, {
+            const res = await fetch(CONTACT_ENDPOINT, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, contact, message }),
+                body: JSON.stringify({ email, contact, message, website: formTrap }),
             })
             if (!res.ok) {
                 const err = await res.json().catch(() => ({}))
-                throw new Error(err.detail || 'Failed to send message.')
+                throw new Error(CONTACT_ERRORS[err.error] || '')
             }
+            setSentTo(email)
             setFormStatus('success')
             setFormEmail('')
             setFormContact('')
             setFormMessage('')
         } catch (err) {
             setFormStatus('error')
-            setFormError(err instanceof TypeError ? "Mahir's server can't be reached right now." : 'Please try again.')
+            setFormError(err.message || "Your message couldn't be sent right now. Please try again in a minute.")
         }
     }
 
@@ -496,13 +509,13 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                 <div className="flex-1 overflow-y-auto px-5 py-5 bg-background flex flex-col">
                     <div className="mb-4">
                         <h3 className="text-sm font-bold text-text-primary">Send a custom message</h3>
-                        <p className="text-xs text-text-muted mt-1">Leave your details and the team will get back to you.</p>
+                        <p className="text-xs text-text-muted mt-1">Leave your details and {LEAD_FIRST} will get back to you.</p>
                     </div>
 
                     {formStatus === 'success' ? (
                         <div className="px-4 py-4 rounded-lg bg-green-50 border border-green-200 text-center" role="status">
-                            <p className="text-green-800 text-sm font-bold">Message sent.</p>
-                            <p className="text-green-700/80 text-xs mt-1">We'll reach out to you soon.</p>
+                            <p className="text-green-800 text-sm font-bold">Your message has been sent to {LEAD_FIRST}.</p>
+                            <p className="text-green-700/80 text-xs mt-1">{LEAD_FIRST} will get back to you{sentTo ? ` at ${sentTo}` : ''} soon.</p>
                             <button
                                 type="button"
                                 onClick={resetContactForm}
@@ -513,6 +526,11 @@ export default function ChatWidget({ apiUrl = DEFAULT_API_URL, aboutHref = '/abo
                         </div>
                     ) : (
                         <form onSubmit={handleSubmitContactForm} className="space-y-3" noValidate>
+                            {/* Left empty by people; bots that fill every field are ignored. */}
+                            <div className="hidden" aria-hidden="true">
+                                <label htmlFor="mahir-website">Website</label>
+                                <input id="mahir-website" type="text" tabIndex={-1} autoComplete="off" value={formTrap} onChange={(e) => setFormTrap(e.target.value)} />
+                            </div>
                             <div>
                                 <label htmlFor="mahir-email" className="block text-[11px] font-bold text-text-muted uppercase tracking-widest mb-1.5">Email</label>
                                 <input
