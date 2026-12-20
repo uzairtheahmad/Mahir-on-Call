@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
 import Carousel from '../ui/Carousel.astro';
+import SectionCta from '../ui/SectionCta.astro';
 import { PROGRAMS } from '../../data/home';
 import { isExternal } from '../../data/site';
 ---
@@ -28,6 +29,10 @@ import { isExternal } from '../../data/site';
         </article>
       ))}
     </Carousel>
+    <SectionCta
+      primary={{ label: 'Explore all programs', href: '/admissions/degree-programs/' }}
+      secondary={{ label: 'Fee structure', href: '/admissions/fee-structure/' }}
+    />
   </div>
 </section>
 

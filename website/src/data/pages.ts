@@ -97,6 +97,24 @@ function addCopyButtons(html: string): string {
     );
 }
 
+/** Renumber the mirrored page's headings so they start at h2 (the page title is the h1)
+ *  and never skip a level, keeping their nesting. */
+function fixHeadingOrder(html: string): string {
+  const stack: { from: number; to: number }[] = [];
+  const levels: number[] = [];
+  for (const m of html.matchAll(/<h([1-6])\b/g)) {
+    const from = Number(m[1]);
+    while (stack.length && stack[stack.length - 1].from >= from) stack.pop();
+    const to = Math.min(stack.length ? stack[stack.length - 1].to + 1 : 2, 6);
+    stack.push({ from, to });
+    levels.push(to);
+  }
+  let i = 0, j = 0;
+  return html
+    .replace(/<h[1-6]\b/g, () => `<h${levels[i++]}`)
+    .replace(/<\/h[1-6]>/g, () => `</h${levels[j++]}>`);
+}
+
 /** Cleaned HTML for a page, with tables wrapped so they scroll on phones. */
 export function pageHtml(key: InnerPage['key']): string {
   let html = raw[key].html;
@@ -105,7 +123,7 @@ export function pageHtml(key: InnerPage['key']): string {
   }
   // Drop the stray, unlabeled <input/> left over from the original page's search box.
   html = html.replace(/<input\s*\/?>/g, '');
-  return addCopyButtons(html)
+  return addCopyButtons(fixHeadingOrder(html))
     .replace(/<table/g, '<div class="table-wrap"><table')
     .replace(/<\/table>/g, '</table></div>');
 }

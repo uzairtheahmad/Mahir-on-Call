@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from '../Icon.astro';
+import SectionCta from '../ui/SectionCta.astro';
 import poster from '../../assets/home/video-banner.jpg';
 import { EVENTS, WHY, VIDEO } from '../../data/home';
 
@@ -44,6 +45,12 @@ const fmt = (iso: string) =>
         </button>
       </div>
     </div>
+  </div>
+  <div class="container-x">
+    <SectionCta
+      primary={{ label: 'How to apply', href: '/admissions/how-to-apply/' }}
+      secondary={{ label: 'Admission schedule', href: '/admissions/schedule/' }}
+    />
   </div>
 </section>
 

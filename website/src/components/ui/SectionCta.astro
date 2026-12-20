@@ -1,0 +1,30 @@
+---
+// "Explore more" buttons centred under a home page section.
+import Icon from '../Icon.astro';
+import { isExternal } from '../../data/site';
+
+interface Link { label: string; href: string }
+interface Props { primary: Link; secondary?: Link }
+const { primary, secondary } = Astro.props;
+const ext = (href: string) => (isExternal(href) ? { target: '_blank', rel: 'noopener' } : {});
+---
+<div class="section-cta">
+  <a href={primary.href} class="btn btn-theme" {...ext(primary.href)}>
+    {primary.label} <Icon name="arrow-right" size={15} />
+  </a>
+  {secondary && (
+    <a href={secondary.href} class="btn btn-outline" {...ext(secondary.href)}>{secondary.label}</a>
+  )}
+</div>
+
+<style>
+  .section-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
+  .btn { min-height: 44px; padding-inline: 24px; font-size: 13px; }
+  .btn :global(svg) { transition: transform .2s; }
+  .btn:hover :global(svg) { transform: translateX(3px); }
+  .btn-outline {
+    border: 1px solid var(--navy); color: var(--navy); background: transparent;
+    text-transform: uppercase; padding-block: 9px;
+  }
+  .btn-outline:hover { background: var(--navy); color: #fff; }
+</style>
